@@ -26,4 +26,4 @@ Evidently aralıkları 1–40, 41–100, 101–250, 251–1.000 ve 1.001+ karakt
 | Kontrol | 205 | 0,0129 | 0,0498 | Eşik altında |
 | Kısa yorumlar | 29 | 0,7509 | 0,1411 | Uzunluk bandı için incele |
 
-Ölçüm kontrollü Jigsaw örneklerine aittir. Modelin performansı [ayrı etiketli Jigsaw testinde](degerlendirme.md) ölçülür. Kayma uyarısı sonrası uçtan uca adım, etiketli yeni örnekler toplamak ve aday modeli ayrı değerlendirme verisi üzerinde mevcut sürümle karşılaştırmaktır. Bu demo eğitim ve dağıtım işlemlerini tetiklemez. [Ölçüm JSON'u](evidence/evidently-drift.json)
+Ölçüm kontrollü Jigsaw örneklerine aittir. Kayma uyarısının ardından aday değerlendirme süreci ayrı etiketli Jigsaw testinde prova edildi. `threat` recall arttı, precision düştüğü için mevcut model yayında kaldı. [Aday kıyaslaması](aday-model.md) · [Kayma ölçümü JSON'u](evidence/evidently-drift.json)

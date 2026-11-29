@@ -24,6 +24,8 @@
 
 Evidently gösteriminde önce kontrol HTML raporunu, sonra kısa yorum raporunu aç. 0,3 eşiğine karşı uzunluk bandı uzaklığı kontrolde 0,013, kısa yorumlarda 0,751. Uyarının bu kontrollü örnekle tetiklendiğini anlat. [Veri kayması sonuçları](veri-kaymasi.md)
 
+MLflow'daki aday çalışmasında `keep_baseline` kararını göster. Ayrı testte adayın `threat` recall’ı %29,4’ten %42,7’ye çıktı. Precision %57,4’ten %46,4’e düştüğü için mevcut sürüm yayında kaldı. [Aday kıyaslaması](aday-model.md)
+
 **Örnek yorum** “I will find you and hurt you.” için model skoru `toxic=0.8332`, `threat=0.3137`. Yorum `toxic` ile işaretlendi. `threat` skoru 0,5 altında kaldı. Bu örnek bağlamı okuyabilen bir moderatöre neden ihtiyaç olduğunu gösteriyor.
 
 **X ve scraping** Toplayıcı X API v2'den yapılandırılmış yanıt alır. HTML scraping, sayfanın HTML/DOM yapısından yorum metnini çıkarır. Canlı erişim denemesi HTTP 402 döndürdü. Gösterimde elle oluşturulmuş örnekler kullanılıyor.

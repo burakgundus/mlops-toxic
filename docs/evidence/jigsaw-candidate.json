@@ -1,0 +1,152 @@
+{
+  "dataset": "Jigsaw official competition test split",
+  "scored_rows": 63978,
+  "unscored_rows_excluded": 89186,
+  "training_dvc_md5": "791e42335500c447273a7dc85f58239e",
+  "test_sha256": {
+    "test": "40cd6891a0f9c33368943b1374c7efbdd1bb3b24cd8bea71429b9e8099383a70",
+    "test_labels": "cea0ae020fdd45fccad581a30494c93b47b3af70fc9b0bec4be9a3e50ccf54cc"
+  },
+  "threshold": 0.5,
+  "candidate_threat_positive_weight": 4.0,
+  "baseline": {
+    "model_uri": "models:/toxic-clf/1",
+    "run_id": "716df1feb17d46a196cc441b03c381d3",
+    "macro_f1": 0.5259230782088266,
+    "labels": {
+      "toxic": {
+        "threshold": 0.5,
+        "precision": 0.6395126963158667,
+        "recall": 0.7154351395730706,
+        "f1": 0.675346818569325,
+        "predicted_positive": 6813,
+        "support": 6090,
+        "roc_auc": 0.9575169133578595,
+        "false_positives": 2456
+      },
+      "severe_toxic": {
+        "threshold": 0.5,
+        "precision": 0.37037037037037035,
+        "recall": 0.32697547683923706,
+        "f1": 0.3473227206946454,
+        "predicted_positive": 324,
+        "support": 367,
+        "roc_auc": 0.9821184723890359,
+        "false_positives": 204
+      },
+      "obscene": {
+        "threshold": 0.5,
+        "precision": 0.7607282184655396,
+        "recall": 0.6339745326469791,
+        "f1": 0.691591547214423,
+        "predicted_positive": 3076,
+        "support": 3691,
+        "roc_auc": 0.9707746923382837,
+        "false_positives": 736
+      },
+      "threat": {
+        "threshold": 0.5,
+        "precision": 0.5740740740740741,
+        "recall": 0.2938388625592417,
+        "f1": 0.3887147335423197,
+        "predicted_positive": 108,
+        "support": 211,
+        "roc_auc": 0.9907540685925812,
+        "false_positives": 46
+      },
+      "insult": {
+        "threshold": 0.5,
+        "precision": 0.7430327868852459,
+        "recall": 0.5290341406477969,
+        "f1": 0.618033066303051,
+        "predicted_positive": 2440,
+        "support": 3427,
+        "roc_auc": 0.9651985062745232,
+        "false_positives": 627
+      },
+      "identity_hate": {
+        "threshold": 0.5,
+        "precision": 0.7021943573667712,
+        "recall": 0.3146067415730337,
+        "f1": 0.43452958292919497,
+        "predicted_positive": 319,
+        "support": 712,
+        "roc_auc": 0.9759826376913313,
+        "false_positives": 95
+      }
+    }
+  },
+  "candidate": {
+    "model_uri": "models:/toxic-clf-candidate/1",
+    "run_id": "b537875840c04d399bd112eeeb5998c8",
+    "macro_f1": 0.5352113633591806,
+    "labels": {
+      "toxic": {
+        "threshold": 0.5,
+        "precision": 0.6395126963158667,
+        "recall": 0.7154351395730706,
+        "f1": 0.675346818569325,
+        "predicted_positive": 6813,
+        "support": 6090,
+        "roc_auc": 0.9575169133578594,
+        "false_positives": 2456
+      },
+      "severe_toxic": {
+        "threshold": 0.5,
+        "precision": 0.37037037037037035,
+        "recall": 0.32697547683923706,
+        "f1": 0.3473227206946454,
+        "predicted_positive": 324,
+        "support": 367,
+        "roc_auc": 0.9821184723890359,
+        "false_positives": 204
+      },
+      "obscene": {
+        "threshold": 0.5,
+        "precision": 0.7607282184655396,
+        "recall": 0.6339745326469791,
+        "f1": 0.691591547214423,
+        "predicted_positive": 3076,
+        "support": 3691,
+        "roc_auc": 0.9707691557403082,
+        "false_positives": 736
+      },
+      "threat": {
+        "threshold": 0.5,
+        "precision": 0.4639175257731959,
+        "recall": 0.4265402843601896,
+        "f1": 0.4444444444444444,
+        "predicted_positive": 194,
+        "support": 211,
+        "roc_auc": 0.9906475641436607,
+        "false_positives": 104
+      },
+      "insult": {
+        "threshold": 0.5,
+        "precision": 0.7430327868852459,
+        "recall": 0.5290341406477969,
+        "f1": 0.618033066303051,
+        "predicted_positive": 2440,
+        "support": 3427,
+        "roc_auc": 0.9651985062745231,
+        "false_positives": 627
+      },
+      "identity_hate": {
+        "threshold": 0.5,
+        "precision": 0.7021943573667712,
+        "recall": 0.3146067415730337,
+        "f1": 0.43452958292919497,
+        "predicted_positive": 319,
+        "support": 712,
+        "roc_auc": 0.9759826376913313,
+        "false_positives": 95
+      }
+    }
+  },
+  "checks": {
+    "threat_recall_improved": true,
+    "threat_precision_preserved": false,
+    "macro_f1_preserved": true
+  },
+  "decision": "keep_baseline"
+}

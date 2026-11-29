@@ -8,7 +8,7 @@
 | 02 · Data (s. 4) | 159.571 yorum, altı etiket, DVC işaretçisi ve MD5 doğrulandı. Great Expectations güncel akışta 22 kontrolü geçti. | DVC remote yerel. Sunumda planlanan paylaşılan MinIO remote henüz kurulmadı. |
 | 03 · Model (s. 5) | TF-IDF, altı lojistik regresyon, Optuna, MLflow ve temiz Registry doğrulandı. Doğrulama ROC-AUC'si ve ayrı Jigsaw testi belgeli. | Canlı imajın model çalışma kimliği belli. MLflow `Production` aşaması veya canlı sürümü temsil eden bir alias henüz yapılandırılmadı. |
 | 04 · Deploy (s. 6) | `main` üzerinde otomatik Docker build → GHCR → Render dağıtımı geçti. Canlıda `65d4efa`, panel ve sekiz tahmin doğrulandı. [GitHub Actions kaydı](https://github.com/burakgundus/mlops-toxic/actions/runs/46271643790/attempts/3) | Son teslim sürümünün Actions kaydını ve canlı bağlantısını sunuma ekle. |
-| 05 · Monitor (s. 7) | Render sağlık kontrolü, yerel Prometheus/Grafana ve Evidently kayma uyarısı doğrulandı. [İzleme rehberi](izleme.md) · [Veri kayması](veri-kaymasi.md) | Uyarı sonrası etiketli aday model değerlendirmesi açık. |
+| 05 · Monitor (s. 7) | Render sağlık kontrolü, yerel Prometheus/Grafana, Evidently kayma uyarısı ve ayrı Jigsaw testinde aday model değerlendirmesi doğrulandı. [İzleme rehberi](izleme.md) · [Veri kayması](veri-kaymasi.md) · [Aday kararı](aday-model.md) | Ölçülen kayma uyarısını ve aday seçimi kararını sunuma ekle. |
 
 ## Teslim paketinin temeli
 
@@ -25,9 +25,8 @@
 
 ## Kalan işleri tamamlama sırası
 
-1. Veri kayması uyarısından sonra aday modeli değerlendirme adımını örnekle. Yeni verinin etiketleri varsa adayla mevcut modeli aynı ayrı değerlendirme kümesinde karşılaştır.
-2. Paylaşılan DVC remote ve canlı modelin Registry'deki terfisini tamamla veya sunumda kapsam kararını açıkça belirt.
-3. Son teslim commit'ini, CI/CD kanıtını, değerlendirmeyi ve izleme demosunu sunuma ekle. Canlı moderasyon akışını prova et.
+1. Paylaşılan DVC remote ve canlı modelin Registry'deki terfisini tamamla veya sunumda kapsam kararını açıkça belirt.
+2. Son teslim commit'ini, CI/CD kanıtını, değerlendirmeyi ve izleme demosunu sunuma ekle. Canlı moderasyon akışını prova et.
 
 ## X entegrasyonu
 
