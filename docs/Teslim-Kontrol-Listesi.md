@@ -5,8 +5,8 @@
 | Ön sunumdaki aşama | Güncel durum | Teslim için kalan |
 | --- | --- | --- |
 | 01 · Setup (s. 3) | Temiz Poetry kurulumu ve ayrı Docker Compose ortamı doğrulandı. | Son kaynak sürümünde kalite kontrollerini ve GitHub CI çalışmasını birlikte kaydet. |
-| 02 · Data (s. 4) | 159.571 yorum, altı etiket, DVC işaretçisi ve MD5 doğrulandı. Great Expectations güncel akışta 22 kontrolü geçti. | DVC remote yerel. Sunumda planlanan paylaşılan MinIO remote henüz kurulmadı. |
-| 03 · Model (s. 5) | TF-IDF, altı lojistik regresyon, Optuna, MLflow ve temiz Registry doğrulandı. Doğrulama ROC-AUC'si ve ayrı Jigsaw testi belgeli. | Canlı imajın model çalışma kimliği belli. MLflow `Production` aşaması veya canlı sürümü temsil eden bir alias henüz yapılandırılmadı. |
+| 02 · Data (s. 4) | 159.571 yorum, altı etiket ve 22 Great Expectations kontrolü doğrulandı. DVC nesnesi yerel MinIO üzerinden boş bir ikinci dizine geri çekildi ve MD5 eşleşti. [DVC ve MinIO](veri-surumleme.md) | İki çalışma diziniyle yapılan yerel MinIO provasını sunuma ekle. |
+| 03 · Model (s. 5) | TF-IDF, altı lojistik regresyon, Optuna, MLflow ve ayrı Jigsaw testi doğrulandı. Registry `champion` takma adı, yayın kaynağıyla aynı artifact'lere sahip `toxic-clf/1` sürümüne bağlandı. [Registry eşlemesi](dagitim.md#mlflowda-canlı-modelin-karşılığı) | Canlı model eşlemesini ve aday kararını sunuma ekle. |
 | 04 · Deploy (s. 6) | `main` üzerinde otomatik Docker build → GHCR → Render dağıtımı geçti. Canlıda `65d4efa`, panel ve sekiz tahmin doğrulandı. [GitHub Actions kaydı](https://github.com/burakgundus/mlops-toxic/actions/runs/46271643790/attempts/3) | Son teslim sürümünün Actions kaydını ve canlı bağlantısını sunuma ekle. |
 | 05 · Monitor (s. 7) | Render sağlık kontrolü, yerel Prometheus/Grafana, Evidently kayma uyarısı ve ayrı Jigsaw testinde aday model değerlendirmesi doğrulandı. [İzleme rehberi](izleme.md) · [Veri kayması](veri-kaymasi.md) · [Aday kararı](aday-model.md) | Ölçülen kayma uyarısını ve aday seçimi kararını sunuma ekle. |
 
@@ -25,8 +25,8 @@
 
 ## Kalan işleri tamamlama sırası
 
-1. Paylaşılan DVC remote ve canlı modelin Registry'deki terfisini tamamla veya sunumda kapsam kararını açıkça belirt.
-2. Son teslim commit'ini, CI/CD kanıtını, değerlendirmeyi ve izleme demosunu sunuma ekle. Canlı moderasyon akışını prova et.
+1. Son teslim commit'ini, CI/CD kanıtını, değerlendirmeyi ve izleme demosunu sunuma ekle.
+2. Canlı moderasyon akışını ve yerel izleme kanıtlarını teslim makinesinde prova et.
 
 ## X entegrasyonu
 

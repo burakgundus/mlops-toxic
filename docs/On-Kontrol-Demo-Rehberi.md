@@ -14,7 +14,7 @@
 | Süre | Ekran | Anlatım |
 | --- | --- | --- |
 | 0:35 | Sunum, problem | İngilizce yanıtlar altı bağımsız etiketle puanlanıyor. Moderatör, hangi yorumları önce inceleyeceğini belirliyor. |
-| 0:55 | MLflow | DVC işaretçisi ve Great Expectations kontrollerinden sonra eğitim başlıyor. TF-IDF sadece eğitim bölümünde fit ediliyor. MLflow deney kaydını ve açık model sürümünü göster. |
+| 0:55 | DVC ve MLflow | DVC işaretçisini ve MinIO'dan geri çekilen dosyanın MD5'ini göster. Great Expectations ve TF-IDF adımlarını anlat. MLflow'da `champion` takma adının canlı imajın kaynak modeliyle eşleştiğini göster. |
 | 1:35 | Panel | **Örnekleri yükle → Yorumları analiz et**. Sekiz örneğin üçünün işaretlendiğini göster. **İşaretlenenler** filtresini seç, `find you` ara ve **6 etiketi göster** bölümünü aç. |
 | 0:45 | JSON ve CSV | JSON dosyası sekmesinden örnek dosyayı içe aktar ve tekrar analiz et. Bir filtre açıkken CSV indir. CSV'nin sekiz analizin tamamını içerdiğini göster. |
 | 0:45 | API ve CI/CD | `/docs` üzerinden `POST /predict` ile bir yorum gönder. `/ready` ve GitHub Actions'ta testten Render yayınına giden dört işi göster. CI konteyner denemesi sentetik model, yayımlama işi kayıtlı Jigsaw modeli kullanıyor. |

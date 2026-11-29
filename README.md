@@ -25,7 +25,7 @@ poetry env use 3.11
 poetry sync --no-interaction
 ```
 
-[Jigsaw yarışma verisinden](https://www.kaggle.com/competitions/jigsaw-toxic-comment-classification-challenge/data) `train.csv.zip` dosyasını edin. İçindeki `train.csv` dosyasını `data/01-raw/train.csv` olarak kaydet. DVC'nin yerel kopyası erişilebiliyorsa `poetry run dvc pull data/01-raw/train.csv.dvc` da aynı dosyayı getirir. Git'te veri işaretçisi bulunur. Depodaki DVC remote, geliştirme makinesindeki `C:\dev\dvc-storage` klasörüne işaret eder.
+[Jigsaw yarışma verisinden](https://www.kaggle.com/competitions/jigsaw-toxic-comment-classification-challenge/data) `train.csv.zip` dosyasını edin. İçindeki `train.csv` dosyasını `data/01-raw/train.csv` olarak kaydet. DVC'nin yerel kopyası erişilebiliyorsa `poetry run dvc pull data/01-raw/train.csv.dvc` da aynı dosyayı getirir. Git'te veri işaretçisi bulunur. Varsayılan DVC remote, geliştirme makinesindeki `C:\dev\dvc-storage` klasörüne işaret eder. S3 uyumlu alternatif için [yerel MinIO ile DVC akışına](docs/veri-surumleme.md) bak.
 
 ```powershell
 $expected = '791e42335500c447273a7dc85f58239e'

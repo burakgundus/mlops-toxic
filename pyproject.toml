@@ -28,6 +28,12 @@ optional = true
 [tool.poetry.group.monitoring.dependencies]
 evidently = "0.7.23"
 
+[tool.poetry.group.storage]
+optional = true
+
+[tool.poetry.group.storage.dependencies]
+dvc-s3 = "3.3.0"
+
 [tool.poetry.group.dev.dependencies]
 pytest = "^8.2"
 pytest-cov = "^5.0"

@@ -1,0 +1,14 @@
+{
+  "registry_uri": "http://127.0.0.1:15000",
+  "alias": "models:/toxic-clf@champion",
+  "resolved_version": "1",
+  "run_id": "716df1feb17d46a196cc441b03c381d3",
+  "registry_stage": "Staging",
+  "artifact_sha256_matching_local_release_source": {
+    "models.joblib": "695719006fe2e22ab157902aff4ca4d15b1a6d8e554c1572cd1fbe8dc92384f4",
+    "vectorizer.joblib": "10b159eaa40e99c05eafec6a102c023411f7001d02ebacfcd94b1e2046f61e93"
+  },
+  "live_revision": "65d4efaa2f91a963f50d120bd0bd40ff2c8a4e29",
+  "release_image_digest": "sha256:14c128b498788b61cc5497e78ea696a8555050395a0b52a3965c2de20e559a3d",
+  "cd_model_source_digest": "sha256:6ed2ddb12f7d0cc91dad7985aabd5904da8f508cadaaddf49374c5c9a96a8a25"
+}
