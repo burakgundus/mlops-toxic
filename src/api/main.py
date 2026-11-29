@@ -12,11 +12,16 @@ from typing import Protocol, cast
 import mlflow
 import mlflow.pyfunc
 import pandas as pd
-from fastapi import FastAPI, HTTPException, Response
+from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from pydantic import BaseModel, Field
+from starlette.middleware.base import RequestResponseEndpoint
 
+from src.api.metrics import PREDICTION_ROUTES, PredictionMetrics
 from src.config import load_config
 from src.pipelines.toxic_classifier import DECISION_THRESHOLD
 
@@ -59,6 +64,39 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(title="Toxic Language Detection API", version="1.0.0", lifespan=lifespan)
 UI_DIRECTORY = Path(__file__).resolve().parent / "static"
 app.mount("/ui-assets", StaticFiles(directory=UI_DIRECTORY), name="ui-assets")
+metrics = PredictionMetrics() if os.getenv("ENABLE_METRICS") == "true" else None
+
+
+@app.middleware("http")
+async def monitor_predictions(request: Request, call_next: RequestResponseEndpoint) -> Response:
+    if metrics is None:
+        return await call_next(request)
+    return await metrics.observe_request(request, call_next)
+
+
+@app.get("/metrics", include_in_schema=False)
+def prometheus_metrics() -> Response:
+    if metrics is None:
+        raise HTTPException(status_code=404, detail="Not Found")
+    return Response(
+        generate_latest(metrics.registry), headers={"Content-Type": CONTENT_TYPE_LATEST}
+    )
+
+
+@app.exception_handler(RequestValidationError)
+async def validate_prediction_request(request: Request, exc: RequestValidationError) -> Response:
+    if (
+        metrics is not None
+        and request.method == "POST"
+        and request.url.path in PREDICTION_ROUTES
+        and any(
+            (error["type"] == "string_too_short" and error["loc"][-1] == "text")
+            or (error["type"] == "too_short" and error["loc"] == ("body", "comments"))
+            for error in exc.errors()
+        )
+    ):
+        metrics.empty.inc()
+    return await request_validation_exception_handler(request, exc)
 
 
 @app.get("/", response_class=FileResponse, include_in_schema=False)
@@ -138,6 +176,8 @@ def predict_comments(request: BatchCommentRequest) -> BatchCommentResponse:
 def _predict_texts(raw_texts: list[str]) -> list[CommentResponse]:
     texts = [text.strip() for text in raw_texts]
     if any(not text for text in texts):
+        if metrics is not None:
+            metrics.empty.inc()
         raise HTTPException(status_code=400, detail="Comment text cannot be empty.")
     if model_pipeline is None:
         raise HTTPException(status_code=503, detail="Model is not available.")
@@ -162,4 +202,6 @@ def _predict_texts(raw_texts: list[str]) -> list[CommentResponse]:
     except Exception as exc:
         logger.exception("Inference failed")
         raise HTTPException(status_code=500, detail="Model inference failed.") from exc
+    if metrics is not None:
+        metrics.record_comments(len(results), sum(result.is_toxic for result in results))
     return results
