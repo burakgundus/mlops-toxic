@@ -1,0 +1,264 @@
+"use strict";
+
+const LABELS = ["toxic", "severe_toxic", "obscene", "threat", "insult", "identity_hate"];
+const byId = (id) => document.getElementById(id);
+const state = { mode: "text", imported: [], results: [], busy: false, fileLoading: false };
+const examples = [
+  "Thank you for explaining this. It was really helpful.",
+  "What time does the match start tomorrow?",
+  "I disagree with your opinion, but I respect your point of view.",
+  "The team played badly today. They need to improve their defense.",
+  "You are a terrible idiot.",
+  "Shut up, you stupid moron.",
+  "I will find you and hurt you.",
+  "Sorry for my earlier comment. I should have been more respectful.",
+];
+
+function showError(message) {
+  byId("error").textContent = message;
+  byId("error").hidden = !message;
+}
+
+function textComments() {
+  const text = byId("comments").value;
+  if (!text.trim()) return [];
+  return byId("per-line").checked
+    ? text.split(/\r?\n/).filter((line) => line.trim()).map((text) => ({ text }))
+    : [{ text }];
+}
+
+function validateComments(comments) {
+  if (!Array.isArray(comments) || comments.length < 1 || comments.length > 100) {
+    throw new Error("Lütfen 1 ile 100 arasında yorum ekleyin.");
+  }
+  comments.forEach((comment, index) => {
+    if (!comment || typeof comment.text !== "string" || !comment.text.trim()) {
+      throw new Error(`${index + 1}. yorumun text alanı boş olmayan bir metin olmalıdır.`);
+    }
+    if ([...comment.text].length > 20000) {
+      throw new Error(`${index + 1}. yorum 20.000 karakter sınırını aşıyor.`);
+    }
+  });
+  return comments.map(({ text }) => ({ text }));
+}
+
+function resetResults() {
+  state.results = [];
+  byId("summary").hidden = true;
+  byId("download").disabled = true;
+  showError("");
+  renderResults();
+  byId("counter").textContent = `${textComments().length} yorum / 100`;
+}
+
+function selectMode(mode) {
+  state.mode = mode;
+  for (const name of ["text", "file"]) {
+    const selected = name === mode;
+    byId(`${name}-tab`).setAttribute("aria-selected", String(selected));
+    byId(`${name}-tab`).classList.toggle("active", selected);
+    byId(`${name}-panel`).hidden = !selected;
+  }
+  resetResults();
+}
+
+async function checkHealth() {
+  const health = byId("health");
+  try {
+    const response = await fetch("/ready", { signal: AbortSignal.timeout(10000) });
+    const body = await response.json();
+    if (!response.ok || !body.model_loaded) throw new Error("unavailable");
+    health.textContent = "Model hazır";
+    health.className = "health ready";
+  } catch {
+    health.textContent = "Model hazır değil";
+    health.className = "health unavailable";
+  }
+}
+
+function setBusy(busy) {
+  state.busy = busy;
+  for (const id of ["analyse", "comments", "per-line", "file", "samples", "text-tab", "file-tab"]) {
+    byId(id).disabled = busy;
+  }
+  byId("analyse").textContent = busy ? "Analiz ediliyor…" : "Yorumları analiz et →";
+  byId("analyse").setAttribute("aria-busy", String(busy));
+}
+
+function validateResults(results, expected) {
+  if (!Array.isArray(results) || results.length !== expected) throw new Error("Geçersiz yanıt");
+  for (const result of results) {
+    if (typeof result.text !== "string" || typeof result.is_toxic !== "boolean" ||
+        !Array.isArray(result.flagged_labels) ||
+        result.flagged_labels.some((label) => !LABELS.includes(label)) ||
+        !result.probabilities || LABELS.some((label) => {
+          const score = result.probabilities[label];
+          return typeof score !== "number" || !Number.isFinite(score) || score < 0 || score > 1;
+        })) throw new Error("Geçersiz yanıt");
+  }
+}
+
+async function analyse() {
+  if (state.busy || state.fileLoading) return;
+  let comments;
+  try {
+    comments = validateComments(state.mode === "text" ? textComments() : state.imported);
+  } catch (error) {
+    showError(error.message);
+    return;
+  }
+  resetResults();
+  setBusy(true);
+  try {
+    const response = await fetch("/predict/batch", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ comments }),
+      signal: AbortSignal.timeout(120000),
+    });
+    if (!response.ok) {
+      const messages = {
+        400: "Yorumlar arasında boş bir metin var. Girdiyi kontrol edin.",
+        422: "Yorum sayısı veya uzunluğu sınırı aşıyor. Girdiyi kontrol edin.",
+        503: "Model henüz hazır değil. API durumunu kontrol edip tekrar deneyin.",
+      };
+      throw new Error(messages[response.status] || "Analiz tamamlanamadı. API kayıtlarını kontrol edin.");
+    }
+    const body = await response.json();
+    try {
+      validateResults(body.results, comments.length);
+    } catch {
+      throw new Error("API beklenen biçimde sonuç döndürmedi. Yeniden deneyin.");
+    }
+    state.results = body.results;
+    byId("total").textContent = String(state.results.length);
+    const flagged = state.results.filter((result) => result.is_toxic).length;
+    byId("flagged").textContent = String(flagged);
+    byId("unflagged").textContent = String(state.results.length - flagged);
+    byId("summary").hidden = false;
+    byId("download").disabled = false;
+    renderResults();
+    void checkHealth();
+  } catch (error) {
+    showError(error.name === "TimeoutError" ? "Analiz zaman aşımına uğradı. Daha az yorumla tekrar deneyin."
+      : error instanceof TypeError ? "API'ye ulaşılamıyor. Servisin çalıştığını kontrol edin." : error.message);
+    void checkHealth();
+  } finally {
+    setBusy(false);
+  }
+}
+
+function visibleResults() {
+  const query = byId("search").value.trim().toLocaleLowerCase("en");
+  const status = byId("status-filter").value;
+  const label = byId("label-filter").value;
+  return state.results.map((result, index) => ({ result, index })).filter(({ result }) =>
+    (!query || result.text.toLocaleLowerCase("en").includes(query)) &&
+    (status === "all" || (status === "flagged" ? result.is_toxic : !result.is_toxic)) &&
+    (label === "all" || result.flagged_labels.includes(label)));
+}
+
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+function renderResults() {
+  const rows = byId("rows");
+  rows.replaceChildren();
+  const visible = visibleResults();
+  const hasResults = state.results.length > 0;
+  byId("empty").hidden = visible.length > 0;
+  byId("empty").querySelector("h3").textContent = hasResults ? "Bu filtreyle eşleşen yorum yok" : "İlk yorumunuzu analiz edin";
+  byId("empty").querySelector("p").textContent = hasResults ? "Aramayı veya filtreleri değiştirin." : "Sonuçlar, etiketler ve model skorları burada görünecek.";
+  byId("table-wrap").hidden = visible.length === 0;
+  byId("result-count").textContent = hasResults ? `${visible.length} / ${state.results.length} yorum gösteriliyor · CSV tüm analiz sonuçlarını içerir.` : "";
+  for (const { result, index } of visible) {
+    const row = element("tr");
+    const comment = element("td");
+    comment.append(element("span", String(index + 1).padStart(2, "0"), "comment-number"), element("span", result.text));
+    const status = element("td");
+    status.append(element("span", result.is_toxic ? "İşaretlendi" : "Eşik altında", result.is_toxic ? "badge flagged" : "badge"));
+    if (result.flagged_labels.length) status.append(element("p", result.flagged_labels.join(", "), "result-labels"));
+    const scores = element("td");
+    const details = element("details", undefined, "score-details");
+    details.append(element("summary", "6 etiketi göster"));
+    const scoreList = element("div", undefined, "score-list");
+    for (const label of LABELS) {
+      const line = element("div", undefined, "score-line");
+      line.append(element("span", label), element("span", result.probabilities[label].toFixed(4)));
+      scoreList.append(line);
+    }
+    details.append(scoreList);
+    scores.append(details);
+    row.append(comment, status, scores);
+    rows.append(row);
+  }
+}
+
+async function importFile() {
+  const file = byId("file").files[0];
+  state.imported = [];
+  resetResults();
+  if (!file) { byId("file-info").textContent = "Henüz dosya seçilmedi."; return; }
+  state.fileLoading = true;
+  byId("analyse").disabled = true;
+  byId("file-info").textContent = "Dosya okunuyor…";
+  try {
+    if (file.size > 3 * 1024 * 1024) throw new Error("Dosya 3 MB sınırını aşıyor.");
+    let data;
+    try { data = JSON.parse((await file.text()).replace(/^\uFEFF/, "")); }
+    catch { throw new Error("Dosya geçerli bir JSON içermiyor."); }
+    if (!data || typeof data !== "object") throw new Error("Dosyada comments veya replies listesi bulunamadı.");
+    const comments = data.comments ?? data.replies;
+    state.imported = validateComments(comments);
+    byId("file-info").textContent = `${file.name} · ${state.imported.length} yorum hazır. Dosya yalnızca tarayıcıda okunur; analizde yorum metinleri yerel API'ye gönderilir.`;
+  } catch (error) {
+    byId("file-info").textContent = "Dosya yüklenemedi.";
+    showError(error.message);
+  } finally {
+    state.fileLoading = false;
+    byId("analyse").disabled = false;
+  }
+}
+
+function downloadCsv() {
+  if (!state.results.length) return;
+  const escape = (value) => {
+    let text = String(value);
+    // Preserve untrusted comments as text when opened in spreadsheet software.
+    if (/^[\s]*[=+@\-\t\r\n]/.test(text)) text = "'" + text;
+    return '"' + text.replaceAll('"', '""') + '"';
+  };
+  const rows = [["text", "is_toxic", "flagged_labels", ...LABELS], ...state.results.map((result) =>
+    [result.text, result.is_toxic, result.flagged_labels.join("|"), ...LABELS.map((label) => result.probabilities[label])])];
+  const csv = "\uFEFF" + rows.map((row) => row.map(escape).join(",")).join("\r\n");
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  const link = element("a");
+  link.href = url;
+  link.download = `yorum-analizi-${new Date().toISOString().replaceAll(":", "-")}.csv`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+byId("text-tab").addEventListener("click", () => selectMode("text"));
+byId("file-tab").addEventListener("click", () => selectMode("file"));
+byId("comments").addEventListener("input", resetResults);
+byId("per-line").addEventListener("change", resetResults);
+byId("file").addEventListener("change", importFile);
+byId("analyse").addEventListener("click", analyse);
+byId("samples").addEventListener("click", () => {
+  byId("comments").value = examples.join("\n");
+  byId("per-line").checked = true;
+  selectMode("text");
+  byId("comments").focus();
+  byId("comments").scrollTop = 0;
+});
+byId("search").addEventListener("input", renderResults);
+byId("status-filter").addEventListener("change", renderResults);
+byId("label-filter").addEventListener("change", renderResults);
+byId("download").addEventListener("click", downloadCsv);
+void checkHealth();
+setInterval(() => { if (!state.busy) void checkHealth(); }, 30000);

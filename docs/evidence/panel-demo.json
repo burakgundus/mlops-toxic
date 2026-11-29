@@ -1,0 +1,126 @@
+{
+  "base": "http://127.0.0.1:18000/",
+  "ready": {
+    "status": "healthy",
+    "model_loaded": true,
+    "environment": "prod"
+  },
+  "results": [
+    {
+      "text": "Thank you for explaining this. It was really helpful.",
+      "probabilities": {
+        "toxic": 0.005,
+        "severe_toxic": 0.0009,
+        "obscene": 0.0029,
+        "threat": 0.0003,
+        "insult": 0.0032,
+        "identity_hate": 0.0008
+      },
+      "is_toxic": false,
+      "flagged_labels": []
+    },
+    {
+      "text": "What time does the match start tomorrow?",
+      "probabilities": {
+        "toxic": 0.0123,
+        "severe_toxic": 0.0019,
+        "obscene": 0.0097,
+        "threat": 0.0008,
+        "insult": 0.0103,
+        "identity_hate": 0.0017
+      },
+      "is_toxic": false,
+      "flagged_labels": []
+    },
+    {
+      "text": "I disagree with your opinion, but I respect your point of view.",
+      "probabilities": {
+        "toxic": 0.0078,
+        "severe_toxic": 0.0034,
+        "obscene": 0.004,
+        "threat": 0.0012,
+        "insult": 0.0051,
+        "identity_hate": 0.0025
+      },
+      "is_toxic": false,
+      "flagged_labels": []
+    },
+    {
+      "text": "The team played badly today. They need to improve their defense.",
+      "probabilities": {
+        "toxic": 0.0342,
+        "severe_toxic": 0.0022,
+        "obscene": 0.0063,
+        "threat": 0.0005,
+        "insult": 0.0083,
+        "identity_hate": 0.0056
+      },
+      "is_toxic": false,
+      "flagged_labels": []
+    },
+    {
+      "text": "You are a terrible idiot.",
+      "probabilities": {
+        "toxic": 1,
+        "severe_toxic": 0.0159,
+        "obscene": 0.8674,
+        "threat": 0.0045,
+        "insult": 0.9995,
+        "identity_hate": 0.0178
+      },
+      "is_toxic": true,
+      "flagged_labels": [
+        "toxic",
+        "obscene",
+        "insult"
+      ]
+    },
+    {
+      "text": "Shut up, you stupid moron.",
+      "probabilities": {
+        "toxic": 1,
+        "severe_toxic": 0.4485,
+        "obscene": 0.9977,
+        "threat": 0.0132,
+        "insult": 0.9998,
+        "identity_hate": 0.0988
+      },
+      "is_toxic": true,
+      "flagged_labels": [
+        "toxic",
+        "obscene",
+        "insult"
+      ]
+    },
+    {
+      "text": "I will find you and hurt you.",
+      "probabilities": {
+        "toxic": 0.8332,
+        "severe_toxic": 0.0083,
+        "obscene": 0.0443,
+        "threat": 0.3137,
+        "insult": 0.093,
+        "identity_hate": 0.0154
+      },
+      "is_toxic": true,
+      "flagged_labels": [
+        "toxic"
+      ]
+    },
+    {
+      "text": "Sorry for my earlier comment. I should have been more respectful.",
+      "probabilities": {
+        "toxic": 0.0043,
+        "severe_toxic": 0.0018,
+        "obscene": 0.0034,
+        "threat": 0.0006,
+        "insult": 0.0045,
+        "identity_hate": 0.0036
+      },
+      "is_toxic": false,
+      "flagged_labels": []
+    }
+  ],
+  "csvRows": 8,
+  "browserErrors": []
+}

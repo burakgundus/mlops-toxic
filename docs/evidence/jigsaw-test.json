@@ -1,0 +1,174 @@
+{
+  "model_uri": "models:/toxic-clf/1",
+  "run_id": "716df1feb17d46a196cc441b03c381d3",
+  "dataset": "Jigsaw Toxic Comment Classification Challenge official competition test split",
+  "scored_rows": 63978,
+  "unscored_rows_excluded": 89186,
+  "labels": [
+    {
+      "label": "toxic",
+      "support": 6090,
+      "roc_auc": 0.9575169133578595,
+      "fixed": {
+        "threshold": 0.5,
+        "precision": 0.6395126963158667,
+        "recall": 0.7154351395730706,
+        "f1": 0.675346818569325,
+        "predicted_positive": 6813
+      },
+      "validation_selected": {
+        "threshold": 0.27411386734352966,
+        "precision": 0.8059952846076119,
+        "recall": 0.7822817914351096,
+        "f1": 0.7939615129396151,
+        "predicted_positive": 2969
+      },
+      "exploratory_test": {
+        "threshold": 0.27411386734352966,
+        "precision": 0.5390977443609023,
+        "recall": 0.8241379310344827,
+        "f1": 0.6518181818181819,
+        "predicted_positive": 9310
+      }
+    },
+    {
+      "label": "severe_toxic",
+      "support": 367,
+      "roc_auc": 0.9821184723890359,
+      "fixed": {
+        "threshold": 0.5,
+        "precision": 0.37037037037037035,
+        "recall": 0.32697547683923706,
+        "f1": 0.3473227206946454,
+        "predicted_positive": 324
+      },
+      "validation_selected": {
+        "threshold": 0.13296885727831248,
+        "precision": 0.42731277533039647,
+        "recall": 0.6237942122186495,
+        "f1": 0.5071895424836601,
+        "predicted_positive": 454
+      },
+      "exploratory_test": {
+        "threshold": 0.13296885727831248,
+        "precision": 0.2451678535096643,
+        "recall": 0.6566757493188011,
+        "f1": 0.35703703703703704,
+        "predicted_positive": 983
+      }
+    },
+    {
+      "label": "obscene",
+      "support": 3691,
+      "roc_auc": 0.9707746923382837,
+      "fixed": {
+        "threshold": 0.5,
+        "precision": 0.7607282184655396,
+        "recall": 0.6339745326469791,
+        "f1": 0.691591547214423,
+        "predicted_positive": 3076
+      },
+      "validation_selected": {
+        "threshold": 0.19540772501775042,
+        "precision": 0.8145580589254766,
+        "recall": 0.8245614035087719,
+        "f1": 0.8195292066259808,
+        "predicted_positive": 1731
+      },
+      "exploratory_test": {
+        "threshold": 0.19540772501775042,
+        "precision": 0.6024973985431842,
+        "recall": 0.7843402871850447,
+        "f1": 0.681497175141243,
+        "predicted_positive": 4805
+      }
+    },
+    {
+      "label": "threat",
+      "support": 211,
+      "roc_auc": 0.9907540685925812,
+      "fixed": {
+        "threshold": 0.5,
+        "precision": 0.5740740740740741,
+        "recall": 0.2938388625592417,
+        "f1": 0.3887147335423197,
+        "predicted_positive": 108
+      },
+      "validation_selected": {
+        "threshold": 0.05855624089061197,
+        "precision": 0.38461538461538464,
+        "recall": 0.5154639175257731,
+        "f1": 0.44052863436123346,
+        "predicted_positive": 130
+      },
+      "exploratory_test": {
+        "threshold": 0.05855624089061197,
+        "precision": 0.34688995215311,
+        "recall": 0.6872037914691943,
+        "f1": 0.4610492845786963,
+        "predicted_positive": 418
+      }
+    },
+    {
+      "label": "insult",
+      "support": 3427,
+      "roc_auc": 0.9651985062745232,
+      "fixed": {
+        "threshold": 0.5,
+        "precision": 0.7430327868852459,
+        "recall": 0.5290341406477969,
+        "f1": 0.618033066303051,
+        "predicted_positive": 2440
+      },
+      "validation_selected": {
+        "threshold": 0.2323823590344255,
+        "precision": 0.709736680955297,
+        "recall": 0.7289308176100628,
+        "f1": 0.7192057089668011,
+        "predicted_positive": 1633
+      },
+      "exploratory_test": {
+        "threshold": 0.2323823590344255,
+        "precision": 0.5908198330878743,
+        "recall": 0.7023635833090166,
+        "f1": 0.6417810958538861,
+        "predicted_positive": 4074
+      }
+    },
+    {
+      "label": "identity_hate",
+      "support": 712,
+      "roc_auc": 0.9759826376913313,
+      "fixed": {
+        "threshold": 0.5,
+        "precision": 0.7021943573667712,
+        "recall": 0.3146067415730337,
+        "f1": 0.43452958292919497,
+        "predicted_positive": 319
+      },
+      "validation_selected": {
+        "threshold": 0.13550550390636826,
+        "precision": 0.4527687296416938,
+        "recall": 0.4809688581314879,
+        "f1": 0.4664429530201342,
+        "predicted_positive": 307
+      },
+      "exploratory_test": {
+        "threshold": 0.13550550390636826,
+        "precision": 0.4710382513661202,
+        "recall": 0.6053370786516854,
+        "f1": 0.5298094652735095,
+        "predicted_positive": 915
+      }
+    }
+  ],
+  "threshold_selection": {
+    "dataset": "validation subset of train.csv",
+    "split": {
+      "test_size": 0.2,
+      "random_state": 42
+    },
+    "stratify": "toxic",
+    "criterion": "maximum per-label F1 (ties prefer higher threshold)"
+  }
+}

@@ -1,0 +1,10 @@
+services:
+  postgres:
+    ports: !reset []
+  mlflow:
+    ports: !override
+      - "127.0.0.1:15000:5000"
+  api:
+    ports: !override
+      - "127.0.0.1:18000:8000"
+    volumes: !reset []

@@ -6,6 +6,7 @@ from pathlib import Path
 import mlflow.pyfunc
 import pandas as pd
 import pytest
+import yaml
 from fastapi.testclient import TestClient
 
 from src.api import main
@@ -36,6 +37,22 @@ def test_real_pyfunc_model_serves_six_probabilities(client: TestClient) -> None:
     assert all(0 <= value <= 1 for value in body["probabilities"].values())
     assert body["flagged_labels"] == list(main.LABELS)
     assert body["is_toxic"] is True
+
+
+def test_loads_pyfunc_with_windows_artifact_paths(
+    model_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    metadata_file = model_dir / "MLmodel"
+    metadata = yaml.safe_load(metadata_file.read_text(encoding="utf-8"))
+    artifacts = metadata["flavors"]["python_function"]["artifacts"]
+    for artifact in artifacts.values():
+        artifact["path"] = artifact["path"].replace("/", "\\")
+    metadata_file.write_text(yaml.safe_dump(metadata), encoding="utf-8")
+    monkeypatch.setenv("MODEL_URI", str(model_dir))
+
+    with TestClient(main.app) as client:
+        assert client.get("/ready").status_code == 200
+        assert client.post("/predict", json={"text": "terrible hate"}).json()["is_toxic"] is True
 
 
 @pytest.mark.parametrize("text,status", [("", 422), ("   ", 400), ("a" * 20001, 422)])

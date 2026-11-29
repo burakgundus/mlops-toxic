@@ -5,6 +5,7 @@ import math
 import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Protocol, cast
 
@@ -12,9 +13,12 @@ import mlflow
 import mlflow.pyfunc
 import pandas as pd
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from src.config import load_config
+from src.pipelines.toxic_classifier import DECISION_THRESHOLD
 
 logger = logging.getLogger(__name__)
 LABELS = ("toxic", "severe_toxic", "obscene", "threat", "insult", "identity_hate")
@@ -53,6 +57,25 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="Toxic Language Detection API", version="1.0.0", lifespan=lifespan)
+UI_DIRECTORY = Path(__file__).resolve().parent / "static"
+app.mount("/ui-assets", StaticFiles(directory=UI_DIRECTORY), name="ui-assets")
+
+
+@app.get("/", response_class=FileResponse, include_in_schema=False)
+def home() -> FileResponse:
+    """Serve the local moderation workspace from the same origin as the API."""
+    return FileResponse(
+        UI_DIRECTORY / "index.html",
+        headers={
+            "Cache-Control": "no-cache",
+            "X-Content-Type-Options": "nosniff",
+            "Content-Security-Policy": (
+                "default-src 'self'; script-src 'self'; style-src 'self'; "
+                "connect-src 'self'; img-src 'self' data:; object-src 'none'; "
+                "base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+            ),
+        },
+    )
 
 
 class CommentRequest(BaseModel):
@@ -64,6 +87,14 @@ class CommentResponse(BaseModel):
     probabilities: dict[str, float]
     is_toxic: bool
     flagged_labels: list[str]
+
+
+class BatchCommentRequest(BaseModel):
+    comments: list[CommentRequest] = Field(min_length=1, max_length=100)
+
+
+class BatchCommentResponse(BaseModel):
+    results: list[CommentResponse]
 
 
 class HealthResponse(BaseModel):
@@ -92,25 +123,40 @@ def readiness_check() -> HealthResponse:
 
 @app.post("/predict", response_model=CommentResponse, tags=["Inference"])
 def predict_comment(request: CommentRequest) -> CommentResponse:
-    text = request.text.strip()
-    if not text:
+    return _predict_texts([request.text])[0]
+
+
+@app.post("/predict/batch", response_model=BatchCommentResponse, tags=["Inference"])
+def predict_comments(request: BatchCommentRequest) -> BatchCommentResponse:
+    """Classify up to 100 comments in one model call, preserving input order."""
+    return BatchCommentResponse(results=_predict_texts([item.text for item in request.comments]))
+
+
+def _predict_texts(raw_texts: list[str]) -> list[CommentResponse]:
+    texts = [text.strip() for text in raw_texts]
+    if any(not text for text in texts):
         raise HTTPException(status_code=400, detail="Comment text cannot be empty.")
     if model_pipeline is None:
         raise HTTPException(status_code=503, detail="Model is not available.")
     try:
-        predictions = model_pipeline.predict(pd.DataFrame({"comment_text": [text]}))
-        if len(predictions) != 1 or set(predictions.columns) != set(LABELS):
-            raise ValueError("Model output must contain one row and all six labels")
-        probabilities = {label: float(predictions.iloc[0][label]) for label in LABELS}
-        if any(not math.isfinite(p) or not 0 <= p <= 1 for p in probabilities.values()):
-            raise ValueError("Model returned an invalid probability")
+        predictions = model_pipeline.predict(pd.DataFrame({"comment_text": texts}))
+        if len(predictions) != len(texts) or set(predictions.columns) != set(LABELS):
+            raise ValueError("Model output must contain one row per comment and all six labels")
+        results: list[CommentResponse] = []
+        for index, text in enumerate(texts):
+            probabilities = {label: float(predictions.iloc[index][label]) for label in LABELS}
+            if any(not math.isfinite(p) or not 0 <= p <= 1 for p in probabilities.values()):
+                raise ValueError("Model returned an invalid probability")
+            flagged = [label for label, p in probabilities.items() if p >= DECISION_THRESHOLD]
+            results.append(
+                CommentResponse(
+                    text=text,
+                    probabilities={label: round(p, 4) for label, p in probabilities.items()},
+                    is_toxic=bool(flagged),
+                    flagged_labels=flagged,
+                )
+            )
     except Exception as exc:
         logger.exception("Inference failed")
         raise HTTPException(status_code=500, detail="Model inference failed.") from exc
-    flagged = [label for label, probability in probabilities.items() if probability >= 0.5]
-    return CommentResponse(
-        text=text,
-        probabilities={label: round(p, 4) for label, p in probabilities.items()},
-        is_toxic=bool(flagged),
-        flagged_labels=flagged,
-    )
+    return results

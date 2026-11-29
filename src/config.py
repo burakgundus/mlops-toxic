@@ -13,4 +13,7 @@ def load_config(profile: str | None = None) -> dict[str, Any]:
     path = CONFIG_DIR / f"{name}.yaml"
     with open(path, encoding="utf-8") as f:
         cfg: dict[str, Any] = yaml.safe_load(f)
+    tracking_uri = os.getenv("MLFLOW_TRACKING_URI")
+    if tracking_uri:
+        cfg["mlflow"]["tracking_uri"] = tracking_uri
     return cfg
