@@ -55,3 +55,5 @@ Grafana'da gecikme eğrilerini ve istek oranlarını göster. Sadece bu trafik v
 | Histogram yüzdelikleri | Bu kısa yerel denemede p50 2,5 ms, p95 10 ms ve p99 yaklaşık 22 ms. Grafikler histogram aralıklarından tahmin üretir. |
 
 Grafana'nın API'si üzerinden çalıştırılan sorgu da %37,5 döndürdü. Bu ölçümler yerel demo trafiğine aittir. Modelin olmadığı durumda HTTP 503 isteğinin sunucu hatası olarak sayılması ayrıca test edildi.
+
+Örnek gruplarındaki dağılım değişimi için [Evidently veri kayması demosuna](veri-kaymasi.md) bak.

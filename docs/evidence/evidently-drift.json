@@ -1,0 +1,52 @@
+{
+  "source": "Jigsaw train.csv validation subset",
+  "source_dvc_md5": "791e42335500c447273a7dc85f58239e",
+  "validation_rows": 31915,
+  "split": {
+    "test_size": 0.2,
+    "random_state": 42
+  },
+  "sample_seed": 42,
+  "short_comment_limit": 40,
+  "model_uri": "models:/toxic-clf/1",
+  "model_run_id": "716df1feb17d46a196cc441b03c381d3",
+  "method": "jensenshannon",
+  "distance_threshold": 0.3,
+  "samples": {
+    "reference": {
+      "rows": 1000,
+      "ids_sha256": "2fedfd1ecb77107bf58586690ef78fdd39052d37736f1bfc37e552b35fc98401",
+      "median_characters": 204.5
+    },
+    "control": {
+      "rows": 1000,
+      "ids_sha256": "6012eb164f8b4d6ad2c5df1a2e6cc559cb4fad74ff78a7ebbaffa45916ded5be",
+      "median_characters": 205.0
+    },
+    "short_comments": {
+      "rows": 1000,
+      "ids_sha256": "c2529d19758dc37820d625d558dfc4cef5cb142c4d0976b0a2dead52c5512066",
+      "median_characters": 29.0
+    }
+  },
+  "comparisons": {
+    "control": {
+      "distances": {
+        "comment_length_band": 0.012937766665200388,
+        "toxic_score": 0.0497773915866151
+      },
+      "drifted_features": [],
+      "status": "within_threshold"
+    },
+    "short_comments": {
+      "distances": {
+        "comment_length_band": 0.7509165748162756,
+        "toxic_score": 0.14114080559364112
+      },
+      "drifted_features": [
+        "comment_length_band"
+      ],
+      "status": "review_required"
+    }
+  }
+}

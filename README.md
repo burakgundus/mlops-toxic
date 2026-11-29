@@ -83,6 +83,8 @@ Her tahmin altı skor, `flagged_labels` ve `is_toxic` alanı döndürür. Yuvarl
 
 Yerel Compose izleme katmanı Prometheus ile tahmin metriklerini toplar ve Grafana'da gecikme, hata, boş girdi ve işaretlenen yorum oranlarını gösterir. [Kurulum ve ölçüm demosu](docs/izleme.md).
 
+Evidently, sabit Jigsaw referansına karşı yorum uzunluğunu ve modelin `toxic` skor dağılımını karşılaştırır. [Veri kayması raporu ve yeniden üretim komutu](docs/veri-kaymasi.md).
+
 ## Mevcut yerel ortamı kullanma
 
 Geliştirme Compose dosyası API için `8000`, MLflow için `5000`, PostgreSQL için `5432` portunu kullanır. Mevcut `docker` projesine başlamadan önce hangi kayıtlı model sürümünü kullanacağını kontrol et.
