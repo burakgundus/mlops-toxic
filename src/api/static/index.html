@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>mlops-toxic · Yorum analizi</title>
+  <link rel="stylesheet" href="/ui-assets/styles.css">
+  <script src="/ui-assets/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Ana sayfa"><span class="brand-mark">m.</span>mlops<span class="brand-light">-toxic</span></a>
+    <div class="topbar-right"><span class="local-label">YEREL ÇALIŞMA ALANI</span><span id="health" class="health" role="status">Model kontrol ediliyor…</span></div>
+  </header>
+  <main>
+    <section class="intro">
+      <div><p class="eyebrow">YORUM İNCELEME PANELİ</p><h1>Yorumlara daha<br>yakından bakın.</h1><p class="lede">Metinleri analiz edin, işaretlenen yorumları inceleyin.<br>Son kararı bağlamı değerlendirerek siz verin.</p></div>
+      <aside class="model-note"><span class="note-icon">EN</span><div><strong>İngilizce yorumlar için</strong><p>6 toksiklik etiketi · 0,5 karar eşiği</p><p>Türkçe metinlerde doğrulanmamıştır.</p></div></aside>
+    </section>
+    <section class="workspace" aria-label="Analiz girişi">
+      <div class="input-card">
+        <div class="card-heading"><h2><span class="step">01</span> Yorumları ekleyin</h2><button id="samples" class="text-button" type="button">Örnekleri yükle <span aria-hidden="true">↗</span></button></div>
+        <div class="tabs" role="tablist" aria-label="Giriş yöntemi">
+          <button id="text-tab" class="tab active" role="tab" aria-selected="true" aria-controls="text-panel" type="button">Metin girişi</button>
+          <button id="file-tab" class="tab" role="tab" aria-selected="false" aria-controls="file-panel" type="button">JSON dosyası</button>
+        </div>
+        <div id="text-panel" role="tabpanel" aria-labelledby="text-tab">
+          <label class="sr-only" for="comments">Analiz edilecek İngilizce yorumlar</label>
+          <textarea id="comments" placeholder="Thank you for your help.&#10;I disagree with your opinion.&#10;You are a terrible idiot." spellcheck="false" maxlength="2000100"></textarea>
+          <div class="input-meta"><label class="checkbox-label"><input type="checkbox" id="per-line" checked> Her satır ayrı bir yorum</label><span id="counter">0 yorum / 100</span></div>
+        </div>
+        <div id="file-panel" role="tabpanel" aria-labelledby="file-tab" hidden>
+          <label class="dropzone" for="file"><span class="upload-icon" aria-hidden="true">↑</span><strong>Bir JSON dosyası seçin</strong><span>comments veya replies listesi · En fazla 3 MB</span><input id="file" type="file" accept=".json,application/json"></label>
+          <p id="file-info" class="file-info" aria-live="polite">Henüz dosya seçilmedi.</p>
+        </div>
+        <div id="error" class="error" role="alert" hidden></div>
+        <div class="input-actions"><p>En fazla 100 yorum.<br>Yorum başına 20.000 karakter.</p><button id="analyse" type="button" class="primary">Yorumları analiz et <span aria-hidden="true">→</span></button></div>
+      </div>
+      <aside class="context-card"><p class="eyebrow">NASIL ÇALIŞIR?</p><h2>Bir yorum,<br>birden çok etiket.</h2><p>Model her yorumu altı başlık altında değerlendirir. Bir yorum birden fazla etiketle işaretlenebilir.</p><div class="label-list"><span>toxic</span><span>severe_toxic</span><span>obscene</span><span>threat</span><span>insult</span><span>identity_hate</span></div><div class="context-footer"><span class="small-dot"></span> Bu ekran X API'sini kullanmaz.<br>API kredisi veya token gerekmez.</div></aside>
+    </section>
+    <section class="results-section" aria-labelledby="results-title">
+      <div class="section-heading"><div><p class="eyebrow">İNCELEME ALANI</p><h2 id="results-title">Analiz sonuçları</h2></div><button id="download" class="secondary" type="button" disabled>CSV indir ↓</button></div>
+      <div id="summary" class="summary" hidden><div><span>Analiz edilen</span><strong id="total">0</strong></div><div><span>İşaretlenen</span><strong id="flagged" class="warning-number">0</strong></div><div><span>Eşik altında</span><strong id="unflagged">0</strong></div></div>
+      <div class="results-card">
+        <div class="filters"><label><span class="sr-only">Yorumlarda ara</span><input id="search" type="search" placeholder="Yorumlarda ara…"></label><label><span class="sr-only">Durum filtresi</span><select id="status-filter"><option value="all">Tüm durumlar</option><option value="flagged">İşaretlenenler</option><option value="unflagged">Eşik altındakiler</option></select></label><label><span class="sr-only">Etiket filtresi</span><select id="label-filter"><option value="all">Tüm etiketler</option><option>toxic</option><option>severe_toxic</option><option>obscene</option><option>threat</option><option>insult</option><option>identity_hate</option></select></label></div>
+        <div id="empty" class="empty"><div class="empty-icon" aria-hidden="true">≡</div><h3>İlk yorumunuzu analiz edin</h3><p>Sonuçlar, etiketler ve model skorları burada görünecek.</p></div>
+        <div id="table-wrap" class="table-wrap" hidden><table><thead><tr><th scope="col">Yorum</th><th scope="col">Durum / Etiketler</th><th scope="col">Model skorları</th></tr></thead><tbody id="rows"></tbody></table></div>
+        <p id="result-count" class="result-count" aria-live="polite"></p>
+      </div>
+      <p class="disclaimer">Skorlar model tahminleridir; doğruluk oranı değildir. Eşik altında kalan içerikler de bağlam açısından inceleme gerektirebilir. Örnek yorumlar gerçek X verisi değildir.</p>
+    </section>
+  </main>
+  <footer><span>mlops-toxic</span><span>MLOps &amp; AI Systems · Yorum analizi</span><a href="/docs">API belgeleri ↗</a></footer>
+</body>
+</html>

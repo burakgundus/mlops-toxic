@@ -5,6 +5,7 @@ import math
 import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Protocol, cast
 
@@ -12,9 +13,12 @@ import mlflow
 import mlflow.pyfunc
 import pandas as pd
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from src.config import load_config
+from src.pipelines.toxic_classifier import DECISION_THRESHOLD
 
 logger = logging.getLogger(__name__)
 LABELS = ("toxic", "severe_toxic", "obscene", "threat", "insult", "identity_hate")
@@ -53,6 +57,25 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="Toxic Language Detection API", version="1.0.0", lifespan=lifespan)
+UI_DIRECTORY = Path(__file__).resolve().parent / "static"
+app.mount("/ui-assets", StaticFiles(directory=UI_DIRECTORY), name="ui-assets")
+
+
+@app.get("/", response_class=FileResponse, include_in_schema=False)
+def home() -> FileResponse:
+    """Serve the local moderation workspace from the same origin as the API."""
+    return FileResponse(
+        UI_DIRECTORY / "index.html",
+        headers={
+            "Cache-Control": "no-cache",
+            "X-Content-Type-Options": "nosniff",
+            "Content-Security-Policy": (
+                "default-src 'self'; script-src 'self'; style-src 'self'; "
+                "connect-src 'self'; img-src 'self' data:; object-src 'none'; "
+                "base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+            ),
+        },
+    )
 
 
 class CommentRequest(BaseModel):
@@ -124,7 +147,7 @@ def _predict_texts(raw_texts: list[str]) -> list[CommentResponse]:
             probabilities = {label: float(predictions.iloc[index][label]) for label in LABELS}
             if any(not math.isfinite(p) or not 0 <= p <= 1 for p in probabilities.values()):
                 raise ValueError("Model returned an invalid probability")
-            flagged = [label for label, p in probabilities.items() if p >= 0.5]
+            flagged = [label for label, p in probabilities.items() if p >= DECISION_THRESHOLD]
             results.append(
                 CommentResponse(
                     text=text,
