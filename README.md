@@ -12,6 +12,8 @@
 
 Render Free bir süre kullanılmazsa servis uyur ve ilk açılış bekletebilir. Yayın, MLflow'da `716df1feb17d46a196cc441b03c381d3` çalışmasında kaydedilen modeli doğrulanmış Docker imajından yükler. Demo örnek JSON ile çalışır. [Render Free davranışı](https://render.com/docs/free)
 
+CI/CD kurulumu ve geri dönüş adımları için [dağıtım rehberine](docs/dagitim.md) bak.
+
 ## İlk kurulum ve demo
 
 Gerekenler: Windows ve PowerShell, Python 3.11, Poetry 2.5.1, Docker Desktop (Linux konteynerleri). Komutları proje kökünde çalıştır. Panel ve değerlendirme komutu için bu dosyaları içeren teslim kopyasını kullan.

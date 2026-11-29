@@ -12,7 +12,7 @@ from typing import Protocol, cast
 import mlflow
 import mlflow.pyfunc
 import pandas as pd
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Response
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -114,10 +114,13 @@ def health_check() -> HealthResponse:
 
 
 @app.get("/ready", response_model=HealthResponse, tags=["Health"])
-def readiness_check() -> HealthResponse:
+def readiness_check(response: Response) -> HealthResponse:
     """Readiness: a model has been loaded for inference."""
     if model_pipeline is None:
         raise HTTPException(status_code=503, detail="Model is not available.")
+    revision = os.getenv("SOURCE_REVISION")
+    if revision:
+        response.headers["X-Source-Revision"] = revision
     return health_check()
 
 

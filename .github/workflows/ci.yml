@@ -5,6 +5,13 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -32,7 +39,7 @@ jobs:
         run: poetry run mypy src/
 
       - name: Strict serving type check
-        run: poetry run mypy --strict src/api/main.py src/ingestion entrypoint/collect_x.py entrypoint/evaluate.py
+        run: poetry run mypy --strict src/api/main.py src/ingestion entrypoint/collect_x.py entrypoint/evaluate.py ops/
 
       - name: Tests
         run: poetry run pytest -v
@@ -93,3 +100,88 @@ jobs:
       - name: Cleanup
         if: always()
         run: docker rm -f toxic-api-smoke || true
+
+  publish:
+    needs: container
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'burakgundus/mlops-toxic' && vars.RENDER_CD_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ steps.image.outputs.image }}
+    env:
+      MODEL_SOURCE: ghcr.io/burakgundus/mlops-toxic-demo@sha256:6ed2ddb12f7d0cc91dad7985aabd5904da8f508cadaaddf49374c5c9a96a8a25
+      IMAGE_REPOSITORY: ghcr.io/burakgundus/mlops-toxic-demo
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Log in to the private GHCR package
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+
+      - name: Build the release with the verified model
+        run: |
+          set -euo pipefail
+          docker pull --platform linux/amd64 "$MODEL_SOURCE"
+          mkdir "$RUNNER_TEMP/model-artifact"
+          id=$(docker create --platform linux/amd64 "$MODEL_SOURCE")
+          trap 'docker rm "$id" >/dev/null' EXIT
+          docker cp "$id:/opt/model/." "$RUNNER_TEMP/model-artifact"
+          sudo chmod -R a+rX "$RUNNER_TEMP/model-artifact"
+          docker build --platform linux/amd64 --provenance=false --target release \
+            --build-context "model_artifact=$RUNNER_TEMP/model-artifact" \
+            --build-arg "SOURCE_REVISION=$GITHUB_SHA" --build-arg "MODEL_SOURCE=$MODEL_SOURCE" \
+            -f docker/api.Dockerfile -t "$IMAGE_REPOSITORY:$GITHUB_SHA" .
+
+      - name: Verify the bundled model before publishing
+        run: |
+          docker run -d --name toxic-api-release -p 127.0.0.1:8000:8000 "$IMAGE_REPOSITORY:$GITHUB_SHA"
+          python ops/check_release.py http://127.0.0.1:8000 "$GITHUB_SHA" --wait 120
+
+      - name: Publish the verified executable image
+        id: image
+        run: |
+          set -euo pipefail
+          docker image push --platform linux/amd64 "$IMAGE_REPOSITORY:$GITHUB_SHA" | tee "$RUNNER_TEMP/push.log"
+          digest=$(sed -nE 's/^.*digest: (sha256:[0-9a-f]{64}) size:.*$/\1/p' "$RUNNER_TEMP/push.log")
+          test -n "$digest"
+          printf 'image=%s@%s\n' "$IMAGE_REPOSITORY" "$digest" >> "$GITHUB_OUTPUT"
+
+      - name: Release container logs
+        if: failure()
+        run: docker logs toxic-api-release || true
+
+      - name: Clean up release container and registry login
+        if: always()
+        run: |
+          docker rm -f toxic-api-release || true
+          docker logout ghcr.io
+
+  deploy:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Deploy the published digest and verify the live revision
+        env:
+          RELEASE_IMAGE: ${{ needs.publish.outputs.image }}
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          set -euo pipefail
+          current_head=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [ "$GITHUB_SHA" != "$current_head" ]; then
+            echo "A newer main commit superseded this release."
+            exit 0
+          fi
+          python ops/render_deploy.py
+          unset RENDER_DEPLOY_HOOK
+          python ops/check_release.py https://mlops-toxic-demoatsha256.onrender.com "$GITHUB_SHA" --wait 480
