@@ -1,6 +1,7 @@
 """Evaluate a baseline pyfunc model on the labeled Jigsaw competition test set."""
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 from typing import Any
@@ -8,11 +9,27 @@ from typing import Any
 import mlflow
 import numpy as np
 import pandas as pd
+import yaml
 from sklearn.metrics import precision_recall_curve, precision_recall_fscore_support, roc_auc_score
 from sklearn.model_selection import train_test_split
 
 from src.config import load_config
 from src.pipelines.toxic_classifier import DECISION_THRESHOLD
+
+DVC_POINTER = Path(__file__).resolve().parents[1] / "data/01-raw/train.csv.dvc"
+
+
+def read_versioned_train(path: Path, labels: list[str]) -> tuple[pd.DataFrame, str]:
+    expected = yaml.safe_load(DVC_POINTER.read_text(encoding="utf-8"))["outs"][0]["md5"]
+    with path.open("rb") as source:
+        checksum = hashlib.file_digest(source, "md5").hexdigest()
+        if checksum != expected:
+            raise ValueError("Input MD5 does not match the versioned Jigsaw train.csv in DVC.")
+        source.seek(0)
+        frame = pd.read_csv(source, usecols=["id", "comment_text", *labels], dtype={"id": str})
+    if frame["id"].isna().any() or not frame["id"].is_unique:
+        raise ValueError("Expected one stable Jigsaw ID per row.")
+    return frame, checksum
 
 
 def load_holdout(

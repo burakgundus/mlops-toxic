@@ -39,7 +39,7 @@ jobs:
         run: poetry run mypy src/
 
       - name: Strict serving type check
-        run: poetry run mypy --strict src/api/ src/ingestion entrypoint/collect_x.py entrypoint/evaluate.py entrypoint/drift_report.py ops/
+        run: poetry run mypy --strict src/api/ src/ingestion entrypoint/collect_x.py entrypoint/evaluate.py entrypoint/drift_report.py entrypoint/evaluate_candidate.py ops/
 
       - name: Tests
         run: poetry run pytest -v

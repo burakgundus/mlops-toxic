@@ -8,13 +8,12 @@ from pathlib import Path
 
 import mlflow
 import pandas as pd
-import yaml
 from evidently import DataDefinition, Dataset, Report
 from evidently.core.report import Snapshot
 from evidently.metrics import ValueDrift
 from sklearn.model_selection import train_test_split
 
-from entrypoint.evaluate import predict
+from entrypoint.evaluate import predict, read_versioned_train
 from src.config import load_config
 
 SAMPLE_SIZE = 1000
@@ -24,20 +23,6 @@ METHOD = "jensenshannon"
 THRESHOLD = 0.3
 LENGTH_BANDS = ["1-40", "41-100", "101-250", "251-1000", "1001+"]
 FEATURES = ("comment_length_band", "toxic_score")
-DVC_POINTER = Path(__file__).resolve().parents[1] / "data/01-raw/train.csv.dvc"
-
-
-def read_source(path: Path) -> tuple[pd.DataFrame, str]:
-    expected = yaml.safe_load(DVC_POINTER.read_text(encoding="utf-8"))["outs"][0]["md5"]
-    with path.open("rb") as source:
-        checksum = hashlib.file_digest(source, "md5").hexdigest()
-        if checksum != expected:
-            raise ValueError("Input MD5 does not match the versioned Jigsaw train.csv in DVC.")
-        source.seek(0)
-        frame = pd.read_csv(source, usecols=["id", "comment_text", "toxic"], dtype={"id": str})
-    if frame["id"].isna().any() or not frame["id"].is_unique:
-        raise ValueError("Expected one stable Jigsaw ID per row.")
-    return frame, checksum
 
 
 def demo_samples(validation: pd.DataFrame, size: int = SAMPLE_SIZE) -> dict[str, pd.DataFrame]:
@@ -85,7 +70,7 @@ def main() -> None:
         parser.error("--output must be a new directory")
 
     config = load_config()
-    source, checksum = read_source(args.train)
+    source, checksum = read_versioned_train(args.train, ["toxic"])
     _, validation = train_test_split(source, stratify=source["toxic"], **config["split"])
     groups = demo_samples(validation)
     mlflow.set_tracking_uri(config["mlflow"]["tracking_uri"])

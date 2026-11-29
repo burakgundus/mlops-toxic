@@ -10,6 +10,7 @@ import mlflow.pyfunc
 import numpy as np
 import pandas as pd
 import yaml
+from mlflow.models.model import ModelInfo
 from mlflow.tracking import MlflowClient
 from scipy import sparse
 from sklearn.linear_model import LogisticRegression
@@ -35,7 +36,7 @@ def data_md5(raw_path: str) -> str:
     return str(meta["outs"][0]["md5"])
 
 
-def run(cfg: dict[str, Any]) -> None:
+def run(cfg: dict[str, Any], *, threat_positive_weight: float | None = None) -> ModelInfo:
     labels = cfg["labels"]
     features_dir = Path(cfg["data"]["features_dir"])
 
@@ -60,21 +61,31 @@ def run(cfg: dict[str, Any]) -> None:
     }
 
     ml = cfg["mlflow"]
+    model_name = ml["registered_model_name"]
+    run_name = "baseline-tfidf-logreg"
+    if threat_positive_weight is not None:
+        model_name = f"{model_name}-candidate"
+        run_name = "threat-weighted-tfidf-logreg"
+        params["threat_positive_weight"] = threat_positive_weight
     mlflow.set_tracking_uri(ml["tracking_uri"])
     mlflow.set_experiment(ml["experiment_name"])
 
-    with mlflow.start_run(run_name="baseline-tfidf-logreg"):
+    with mlflow.start_run(run_name=run_name):
         mlflow.log_params(params)
         mlflow.set_tag("git_commit", git_commit_hash())
 
         models: dict[str, LogisticRegression] = {}
         aucs: list[float] = []
         for label in labels:
+            weights = None
+            if label == "threat" and threat_positive_weight is not None:
+                weights = {0: 1.0, 1: threat_positive_weight}
             model = LogisticRegression(
                 C=m["C"],
                 solver=m["solver"],
                 random_state=cfg["split"]["random_state"],
                 max_iter=m["max_iter"],
+                class_weight=weights,
             )
             model.fit(X_train, y_train[label])
             proba = model.predict_proba(X_val)[:, 1]
@@ -98,17 +109,16 @@ def run(cfg: dict[str, Any]) -> None:
                 artifact_path="model",
                 python_model=ToxicClassifier(),
                 artifacts={"vectorizer": vec_path, "models": models_path},
-                registered_model_name=ml["registered_model_name"],
+                registered_model_name=model_name,
             )
 
         version = model_info.registered_model_version
-        print(f"registered {ml['registered_model_name']} version {version}")
-
-        client = MlflowClient()
-        client.transition_model_version_stage(
-            name=ml["registered_model_name"], version=version, stage="Staging"
-        )
-        print(f"moved version {version} to Staging")
+        print(f"registered {model_name} version {version}")
+        if threat_positive_weight is None:
+            client = MlflowClient()
+            client.transition_model_version_stage(name=model_name, version=version, stage="Staging")
+            print(f"moved version {version} to Staging")
+        return model_info
 
 
 if __name__ == "__main__":
