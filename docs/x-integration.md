@@ -3,6 +3,11 @@
 This increment uses the official X API rather than HTML scraping. It keeps the
 existing English model. No new dependencies or lockfile changes are needed.
 
+The previous live request returned HTTP 402 (`X API credits are required`).
+For the presentation, import [the eight hand-written comments](../examples/ornek-yorumlar.json)
+in [the local review panel](local-ui.md). The sample analysis and Jigsaw evaluation
+describe their respective datasets. Live X collection and validation are pending.
+
 ## Collect replies
 
 You need a developer application with recent-search access, a bearer token and
@@ -75,8 +80,16 @@ poetry run pytest -q
 
 Tests use synthetic source responses without live X access or charges. Live
 credentials/access and model quality on real X replies require separate checks.
-Next: a UI with a source/score table and filters, followed by evaluation on a
-manually labelled sample of real English replies.
+
+## If HTML scraping is required for the course
+
+Prepare a local HTML page that we control with hand-written comments in
+`<article data-comment-id>` elements. Serve it on loopback and extract the text
+from those elements with an HTML parser. Save it in the panel's existing
+`{"comments": [{"text": "..."}]}` format. Demonstrate HTML → JSON → panel and
+assert that the parser preserves the comment count, text, and order. Label the
+source as a controlled HTML page. The X API collector receives JSON directly
+from the API's recent-search endpoint.
 
 References:
 - https://docs.x.com/x-api/posts/search-recent-posts
