@@ -39,6 +39,15 @@ def test_real_pyfunc_model_serves_six_probabilities(client: TestClient) -> None:
     assert body["is_toxic"] is True
 
 
+def test_readiness_reports_release_without_changing_body(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("SOURCE_REVISION", "a" * 40)
+    response = client.get("/ready")
+    assert response.headers["X-Source-Revision"] == "a" * 40
+    assert response.json() == client.get("/health").json()
+
+
 def test_loads_pyfunc_with_windows_artifact_paths(
     model_dir: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
