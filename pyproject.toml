@@ -14,12 +14,25 @@ mlflow = "^2.13"
 fastapi = "^0.111"
 uvicorn = "^0.30"
 pydantic = "^2.7"
+prometheus-client = "^0.26.0"
 pyyaml = "^6.0.3"
 
 [tool.poetry.group.training.dependencies]
 dvc = "^3.67.1"
 great-expectations = "^1.24.0"
 optuna = "^5.0.0"
+
+[tool.poetry.group.monitoring]
+optional = true
+
+[tool.poetry.group.monitoring.dependencies]
+evidently = "0.7.23"
+
+[tool.poetry.group.storage]
+optional = true
+
+[tool.poetry.group.storage.dependencies]
+dvc-s3 = "3.3.0"
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^8.2"

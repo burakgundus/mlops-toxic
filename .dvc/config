@@ -2,3 +2,6 @@
     remote = localstore
 ['remote "localstore"']
     url = C:\dev\dvc-storage
+['remote "minio"']
+    url = s3://mlops-toxic-dvc/jigsaw
+    endpointurl = http://127.0.0.1:19000

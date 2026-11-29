@@ -18,6 +18,12 @@ Canlı adreste eski sürüm HTTP 200 verse bile dağıtım tamamlandı kabul edi
 
 Render, digest verilen deploy hook çağrısından sonra servis ayarlarındaki varsayılan imaj referansını korur. Elle yeni dağıtım yaparken kullanacağın digest'i açıkça seç.
 
+## MLflow'da canlı modelin karşılığı
+
+Yerel Registry'de `models:/toxic-clf@champion`, `toxic-clf/1` sürümüne ve `716df1feb17d46a196cc441b03c381d3` çalışmasına çözülür. Registry’den indirilen model ve vektörleştirici SHA-256 değerleri, CI/CD’nin sabitlediği kaynak imajla eşleşti. Canlı Render sürümü `65d4efa` olarak doğrulandı. [Registry ve imaj eşlemesi](evidence/model-registry-alias.json) · [CI/CD kaydı](https://github.com/burakgundus/mlops-toxic/actions/runs/46271643790/attempts/3)
+
+Yerel API'yi bu takma adla başlatmak için model URI'sini `models:/toxic-clf@champion` olarak kullan. Render, CI/CD sırasında digest ile sabitlenen imajın içine alınmış modeli yükler. Bir Registry takma adı değişikliği tek başına yeni Render dağıtımı başlatmaz. [MLflow Registry takma adları](https://mlflow.org/docs/latest/ml/model-registry/workflow/)
+
 ## Geri dönüş
 
 Bir dağıtım sorununda Render'dan son çalışan yayının digest'ini seç. İlk doğrulanmış imaj `ghcr.io/burakgundus/mlops-toxic-demo@sha256:6ed2ddb12f7d0cc91dad7985aabd5904da8f508cadaaddf49374c5c9a96a8a25`. Bu eski imaj `X-Source-Revision` başlığından önce üretildi. Geri dönüşten sonra `/ready` ve örnek tahmini elle doğrula.

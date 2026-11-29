@@ -25,7 +25,7 @@ poetry env use 3.11
 poetry sync --no-interaction
 ```
 
-[Jigsaw yarışma verisinden](https://www.kaggle.com/competitions/jigsaw-toxic-comment-classification-challenge/data) `train.csv.zip` dosyasını edin. İçindeki `train.csv` dosyasını `data/01-raw/train.csv` olarak kaydet. DVC'nin yerel kopyası erişilebiliyorsa `poetry run dvc pull data/01-raw/train.csv.dvc` da aynı dosyayı getirir. Git'te veri işaretçisi bulunur. Depodaki DVC remote, geliştirme makinesindeki `C:\dev\dvc-storage` klasörüne işaret eder.
+[Jigsaw yarışma verisinden](https://www.kaggle.com/competitions/jigsaw-toxic-comment-classification-challenge/data) `train.csv.zip` dosyasını edin. İçindeki `train.csv` dosyasını `data/01-raw/train.csv` olarak kaydet. DVC'nin yerel kopyası erişilebiliyorsa `poetry run dvc pull data/01-raw/train.csv.dvc` da aynı dosyayı getirir. Git'te veri işaretçisi bulunur. Varsayılan DVC remote, geliştirme makinesindeki `C:\dev\dvc-storage` klasörüne işaret eder. S3 uyumlu alternatif için [yerel MinIO ile DVC akışına](docs/veri-surumleme.md) bak.
 
 ```powershell
 $expected = '791e42335500c447273a7dc85f58239e'
@@ -78,6 +78,12 @@ Invoke-RestMethod http://127.0.0.1:18000/predict/batch -Method Post `
 | `GET /docs` | [İnteraktif API belgeleri](http://127.0.0.1:18000/docs) |
 
 Her tahmin altı skor, `flagged_labels` ve `is_toxic` alanı döndürür. Yuvarlama öncesinde 0,5 ve üzerindeki skorlar işaretlenir. Model yoksa tahmin istekleri HTTP 503 döner.
+
+## API izleme
+
+Yerel Compose izleme katmanı Prometheus ile tahmin metriklerini toplar ve Grafana'da gecikme, hata, boş girdi ve işaretlenen yorum oranlarını gösterir. [Kurulum ve ölçüm demosu](docs/izleme.md).
+
+Evidently, sabit Jigsaw referansına karşı yorum uzunluğunu ve modelin `toxic` skor dağılımını karşılaştırır. [Veri kayması raporu ve yeniden üretim komutu](docs/veri-kaymasi.md).
 
 ## Mevcut yerel ortamı kullanma
 
