@@ -8,11 +8,11 @@
 
 [Yorum inceleme panelini aç](https://mlops-toxic-demoatsha256.onrender.com/). Hesap gerekmeden İngilizce bir yorum yazabilir veya [örnek JSON'u](examples/ornek-yorumlar.json) yükleyebilirsin. Sonuçları filtreleyip CSV indirebilirsin. [Model hazır mı?](https://mlops-toxic-demoatsha256.onrender.com/ready) · [API belgeleri](https://mlops-toxic-demoatsha256.onrender.com/docs)
 
-27 Kasım 2026'da canlı adreste `/ready` HTTP 200 döndürdü. Sekiz örnek yorumdan üçü işaretlendi. İndirilen CSV sekiz satır içerdi ve canlı API skorları yerel referansla eşleşti.
+7 Aralık 2026’da `59c1036` sürümünün canlı `/ready` yanıtı doğrulandı. Sekiz referans tahmin kayıtlı sonuçlarla eşleşti. **HTML demosu** sekmesi örnek sayfanın HTML’inden dört yorum çekti, model ikisini işaretledi ve indirilen CSV dört sonucu içerdi. [Dağıtım kaydı](https://github.com/burakgundus/mlops-toxic/actions/runs/47836345062)
 
 Render Free bir süre kullanılmazsa servis uyur ve ilk açılış bekletebilir. Yayın, MLflow'da `716df1feb17d46a196cc441b03c381d3` çalışmasında kaydedilen modeli doğrulanmış Docker imajından yükler. Demo örnek JSON ile çalışır. [Render Free davranışı](https://render.com/docs/free)
 
-CI/CD kurulumu ve geri dönüş adımları için [dağıtım rehberine](docs/dagitim.md) bak.
+Herkese açık X yanıtlarını **Metin girişi** sekmesine elle aktarabilirsin. Resmî X API toplayıcısının önceki isteği HTTP 402 döndürdü. [Ücretsiz demo akışı](docs/On-Kontrol-Demo-Rehberi.md#kredi-gerektirmeyen-x-ve-html-gösterimi) · [CI/CD ve geri dönüş](docs/dagitim.md)
 
 ## İlk kurulum ve demo
 

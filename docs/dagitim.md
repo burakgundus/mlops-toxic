@@ -26,4 +26,6 @@ Yerel API'yi bu takma adla başlatmak için model URI'sini `models:/toxic-clf@ch
 
 ## Geri dönüş
 
+7 Aralık 2026 tarihli `59c1036` dağıtımında test, konteyner, GHCR ve Render adımları geçti. Canlıda sekiz referans tahmin eşleşti. Tarayıcı kontrolünde HTML demosu dört yorum çekti ve filtre açıkken CSV dört satır içerdi. [Doğrulanan dağıtım](https://github.com/burakgundus/mlops-toxic/actions/runs/47836345062)
+
 Bir dağıtım sorununda Render'dan son çalışan yayının digest'ini seç. İlk doğrulanmış imaj `ghcr.io/burakgundus/mlops-toxic-demo@sha256:6ed2ddb12f7d0cc91dad7985aabd5904da8f508cadaaddf49374c5c9a96a8a25`. Bu eski imaj `X-Source-Revision` başlığından önce üretildi. Geri dönüşten sonra `/ready` ve örnek tahmini elle doğrula.

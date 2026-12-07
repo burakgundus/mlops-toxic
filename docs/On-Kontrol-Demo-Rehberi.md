@@ -6,7 +6,7 @@
 
 1. [Canlı paneli](https://mlops-toxic-demoatsha256.onrender.com/) oturum açmadan aç. Render Free uyumuşsa modelin hazırlanmasını bekle. Hocanın deneyeceği adres bu bağlantı.
 2. [Canlı /ready](https://mlops-toxic-demoatsha256.onrender.com/ready) isteğinin HTTP 200 ve `model_loaded=true` döndürdüğünü kontrol et. Deney kaydını göstermek için yerel MLflow'da `toxic-clf/1` ve ilişkili çalışmayı aç.
-3. [Örnek JSON'u](../examples/ornek-yorumlar.json), [değerlendirme raporunu](degerlendirme.md) ve [başarılı canlı dağıtım kaydını](https://github.com/burakgundus/mlops-toxic/actions/runs/46271643790/attempts/3) hazır tut.
+3. [Örnek JSON'u](../examples/ornek-yorumlar.json), [değerlendirme raporunu](degerlendirme.md) ve [59c1036 canlı dağıtım kaydını](https://github.com/burakgundus/mlops-toxic/actions/runs/47836345062) hazır tut.
 4. İzlemeyi göstereceksen [yerel Prometheus ve Grafana demosunu](izleme.md) başlat ve örnek trafiği hazırla.
 
 ## Gösterim
@@ -28,7 +28,12 @@ MLflow'daki aday çalışmasında `keep_baseline` kararını göster. Ayrı test
 
 **Örnek yorum** “I will find you and hurt you.” için model skoru `toxic=0.8332`, `threat=0.3137`. Yorum `toxic` ile işaretlendi. `threat` skoru 0,5 altında kaldı. Bu örnek bağlamı okuyabilen bir moderatöre neden ihtiyaç olduğunu gösteriyor.
 
-**X ve scraping** Toplayıcı X API v2'den yapılandırılmış yanıt alır. HTML scraping, sayfanın HTML/DOM yapısından yorum metnini çıkarır. Canlı erişim denemesi HTTP 402 döndürdü. Gösterimde elle oluşturulmuş örnekler kullanılıyor.
+## Kredi gerektirmeyen X ve HTML gösterimi
+
+1. Herkese açık bir X gönderisinden sınıfta gösterilebilecek birkaç İngilizce yanıtın metnini elle seç. Panelde **Metin girişi** sekmesine, her satıra bir yanıt gelecek şekilde yapıştır. Analiz sonuçlarını gösterirken kaynağı **X'ten elle aktarılan yanıtlar** olarak belirt.
+2. **HTML demosu** sekmesini aç. **Demo yorum sayfasını aç** bağlantısı örnek gönderiyi ve dört yorumu gösterir. Panele dönüp **Yorumları analiz et** düğmesine bas. Panel bu yorumları HTML'den çıkarır. Canlı `59c1036` sürümünde dört yorum analiz edildi, ikisi işaretlendi ve CSV dört sonuç içerdi.
+
+Resmî X API toplayıcısının önceki canlı denemesi HTTP 402 döndürdü. Otomatik HTML toplama, projenin kendi demo sayfasında gösteriliyor. [Canlı panel](https://mlops-toxic-demoatsha256.onrender.com/) · [X toplayıcısı](x-integration.md)
 
 ## Panel açılmazsa
 
