@@ -81,15 +81,14 @@ poetry run pytest -q
 Tests use synthetic source responses without live X access or charges. Live
 credentials/access and model quality on real X replies require separate checks.
 
-## If HTML scraping is required for the course
+## HTML scraping demo
 
-Prepare a local HTML page that we control with hand-written comments in
-`<article data-comment-id>` elements. Serve it on loopback and extract the text
-from those elements with an HTML parser. Save it in the panel's existing
-`{"comments": [{"text": "..."}]}` format. Demonstrate HTML → JSON → panel and
-assert that the parser preserves the comment count, text, and order. Label the
-source as a controlled HTML page. The X API collector receives JSON directly
-from the API's recent-search endpoint.
+Open the panel and choose **HTML demosu**. The source link opens a controlled
+discussion page with four hand-written English replies. **Yorumları analiz et**
+fetches the page from the same origin, extracts the replies with the browser's
+HTML parser, and submits their texts to `/predict/batch`. The source page lists
+the replies in the same order as the panel. Search, filters and CSV export
+work on the results. The official X collector uses the API's JSON response.
 
 References:
 - https://docs.x.com/x-api/posts/search-recent-posts

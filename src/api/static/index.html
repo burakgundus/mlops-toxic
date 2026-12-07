@@ -24,6 +24,7 @@
         <div class="tabs" role="tablist" aria-label="Giriş yöntemi">
           <button id="text-tab" class="tab active" role="tab" aria-selected="true" aria-controls="text-panel" type="button">Metin girişi</button>
           <button id="file-tab" class="tab" role="tab" aria-selected="false" aria-controls="file-panel" type="button">JSON dosyası</button>
+          <button id="html-tab" class="tab" role="tab" aria-selected="false" aria-controls="html-panel" type="button">HTML demosu</button>
         </div>
         <div id="text-panel" role="tabpanel" aria-labelledby="text-tab">
           <label class="sr-only" for="comments">Analiz edilecek İngilizce yorumlar</label>
@@ -33,6 +34,10 @@
         <div id="file-panel" role="tabpanel" aria-labelledby="file-tab" hidden>
           <label class="dropzone" for="file"><span class="upload-icon" aria-hidden="true">↑</span><strong>Bir JSON dosyası seçin</strong><span>comments veya replies listesi · En fazla 3 MB</span><input id="file" type="file" accept=".json,application/json"></label>
           <p id="file-info" class="file-info" aria-live="polite">Henüz dosya seçilmedi.</p>
+        </div>
+        <div id="html-panel" role="tabpanel" aria-labelledby="html-tab" hidden>
+          <p><a href="/ui-assets/demo-replies.html" target="_blank" rel="noopener">Demo yorum sayfasını aç ↗</a></p>
+          <p>Analiz düğmesi, bu örnek sayfanın HTML’inden yorumları çıkarır ve skorlar.</p>
         </div>
         <div id="error" class="error" role="alert" hidden></div>
         <div class="input-actions"><p>En fazla 100 yorum.<br>Yorum başına 20.000 karakter.</p><button id="analyse" type="button" class="primary">Yorumları analiz et <span aria-hidden="true">→</span></button></div>
