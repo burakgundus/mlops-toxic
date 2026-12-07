@@ -7,7 +7,7 @@
 | 01 · Setup (s. 3) | Temiz Poetry kurulumu ve ayrı Docker Compose ortamı doğrulandı. | Son kaynak sürümünde kalite kontrollerini ve GitHub CI çalışmasını birlikte kaydet. |
 | 02 · Data (s. 4) | 159.571 yorum, altı etiket ve 22 Great Expectations kontrolü doğrulandı. DVC nesnesi yerel MinIO üzerinden boş bir ikinci dizine geri çekildi ve MD5 eşleşti. [DVC ve MinIO](veri-surumleme.md) | İki çalışma diziniyle yapılan yerel MinIO provasını sunuma ekle. |
 | 03 · Model (s. 5) | TF-IDF, altı lojistik regresyon, Optuna, MLflow ve ayrı Jigsaw testi doğrulandı. Registry `champion` takma adı, yayın kaynağıyla aynı artifact'lere sahip `toxic-clf/1` sürümüne bağlandı. [Registry eşlemesi](dagitim.md#mlflowda-canlı-modelin-karşılığı) | Canlı model eşlemesini ve aday kararını sunuma ekle. |
-| 04 · Deploy (s. 6) | `main` üzerinde otomatik Docker build → GHCR → Render dağıtımı geçti. Canlıda `65d4efa`, panel ve sekiz tahmin doğrulandı. [GitHub Actions kaydı](https://github.com/burakgundus/mlops-toxic/actions/runs/46271643790/attempts/3) | Son teslim sürümünün Actions kaydını ve canlı bağlantısını sunuma ekle. |
+| 04 · Deploy (s. 6) | `59c1036` için ana dalda test, Docker, GHCR ve Render adımları geçti. Canlıda sekiz referans tahmin ve dört yorumlu HTML demosu doğrulandı. [GitHub Actions kaydı](https://github.com/burakgundus/mlops-toxic/actions/runs/47836345062) | Prova sırasında canlı bağlantıyı aç. |
 | 05 · Monitor (s. 7) | Render sağlık kontrolü, yerel Prometheus/Grafana, Evidently kayma uyarısı ve ayrı Jigsaw testinde aday model değerlendirmesi doğrulandı. [İzleme rehberi](izleme.md) · [Veri kayması](veri-kaymasi.md) · [Aday kararı](aday-model.md) | Ölçülen kayma uyarısını ve aday seçimi kararını sunuma ekle. |
 
 ## Teslim paketinin temeli
@@ -18,7 +18,7 @@
 - [x] Panel, tekli/toplu API, JSON, filtre ve CSV akışını prova et. [Demo rehberi](On-Kontrol-Demo-Rehberi.md).
 - [x] MLflow'daki tarihsel ROC-AUC'yi ve ayrı testteki etiket metriklerini raporla. [Değerlendirme](degerlendirme.md).
 - [x] GitHub Actions kanıtını yerel değişikliklerin testlerinden ayır. [PR #2 CI çalışması](https://github.com/burakgundus/mlops-toxic/actions/runs/41438554610).
-- [x] `65d4efa` için ana dalda test, konteyner, yayımlama ve canlı dağıtım adımlarını doğrula. [Tam CI/CD kaydı](https://github.com/burakgundus/mlops-toxic/actions/runs/46271643790/attempts/3)
+- [x] `59c1036` için ana dalda test, konteyner, yayımlama ve canlı dağıtım adımlarını doğrula. [Tam CI/CD kaydı](https://github.com/burakgundus/mlops-toxic/actions/runs/47836345062)
 - [x] Canlı HTTPS bağlantısını oturum açmadan test et. Render Free üzerinde tekli tahmin, sekiz örnek JSON, filtre ve sekiz satır CSV doğrulandı. [Canlı panel](https://mlops-toxic-demoatsha256.onrender.com/)
 - [x] API izleme demosunu kayıtlı modelle çalıştır. Prometheus sayaçlarını, Grafana sorgularını ve demo trafiğini [izleme rehberinde](izleme.md) kaydet.
 - [ ] Sunumu teslim edilecek makine ve ekranla bir kez prova et. MLflow sürümünü, panel JSON'unu ve yedek kanıtları sunumdan önce aç.
