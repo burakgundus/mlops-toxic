@@ -53,7 +53,7 @@ function resetResults() {
 
 function selectMode(mode) {
   state.mode = mode;
-  for (const name of ["text", "file"]) {
+  for (const name of ["text", "file", "html"]) {
     const selected = name === mode;
     byId(`${name}-tab`).setAttribute("aria-selected", String(selected));
     byId(`${name}-tab`).classList.toggle("active", selected);
@@ -78,7 +78,7 @@ async function checkHealth() {
 
 function setBusy(busy) {
   state.busy = busy;
-  for (const id of ["analyse", "comments", "per-line", "file", "samples", "text-tab", "file-tab"]) {
+  for (const id of ["analyse", "comments", "per-line", "file", "samples", "text-tab", "file-tab", "html-tab"]) {
     byId(id).disabled = busy;
   }
   byId("analyse").textContent = busy ? "Analiz ediliyor…" : "Yorumları analiz et →";
@@ -98,18 +98,24 @@ function validateResults(results, expected) {
   }
 }
 
+async function demoPageComments() {
+  const response = await fetch("/ui-assets/demo-replies.html", {
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!response.ok) throw new Error("Demo yorum sayfası yüklenemedi.");
+  const page = new DOMParser().parseFromString(await response.text(), "text/html");
+  const replies = page.querySelectorAll("#demo-replies > article[data-comment-id] > p");
+  return Array.from(replies, (reply) => ({ text: reply.textContent.trim() }));
+}
+
 async function analyse() {
   if (state.busy || state.fileLoading) return;
-  let comments;
-  try {
-    comments = validateComments(state.mode === "text" ? textComments() : state.imported);
-  } catch (error) {
-    showError(error.message);
-    return;
-  }
   resetResults();
   setBusy(true);
   try {
+    const input = state.mode === "html" ? await demoPageComments()
+      : state.mode === "text" ? textComments() : state.imported;
+    const comments = validateComments(input);
     const response = await fetch("/predict/batch", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -245,6 +251,7 @@ function downloadCsv() {
 
 byId("text-tab").addEventListener("click", () => selectMode("text"));
 byId("file-tab").addEventListener("click", () => selectMode("file"));
+byId("html-tab").addEventListener("click", () => selectMode("html"));
 byId("comments").addEventListener("input", resetResults);
 byId("per-line").addEventListener("change", resetResults);
 byId("file").addEventListener("change", importFile);
