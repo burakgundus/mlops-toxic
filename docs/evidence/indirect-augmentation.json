@@ -1,0 +1,79 @@
+{
+  "challenge_sha256": "22d4337195d6f3a252d6545ecaa634ac53a084528b43395278025ac0bcc82004",
+  "baseline": {
+    "validation": {
+      "threshold": 0.5,
+      "precision": 0.64,
+      "recall": 0.16494845360824742,
+      "f1": 0.26229508196721313,
+      "predicted_positive": 25,
+      "support": 97,
+      "true_positive": 16,
+      "false_positive": 9,
+      "roc_auc": 0.9802656604282216,
+      "average_precision": 0.3768733468322385
+    },
+    "jigsaw_test": {
+      "threshold": 0.5,
+      "precision": 0.5740740740740741,
+      "recall": 0.2938388625592417,
+      "f1": 0.3887147335423197,
+      "predicted_positive": 108,
+      "support": 211,
+      "true_positive": 62,
+      "false_positive": 46,
+      "roc_auc": 0.9907540685925812,
+      "average_precision": 0.4436893643207584
+    },
+    "indirect_test": {
+      "threshold": 0.5,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "predicted_positive": 0,
+      "support": 12,
+      "true_positive": 0,
+      "false_positive": 0,
+      "roc_auc": 0.8472222222222222,
+      "average_precision": 0.7699866775524671
+    }
+  },
+  "augmented": {
+    "validation": {
+      "threshold": 0.46342019357760295,
+      "precision": 0.6551724137931034,
+      "recall": 0.1958762886597938,
+      "f1": 0.30158730158730157,
+      "predicted_positive": 29,
+      "support": 97,
+      "true_positive": 19,
+      "false_positive": 10,
+      "roc_auc": 0.9777150714793481,
+      "average_precision": 0.36677159809046084
+    },
+    "jigsaw_test": {
+      "threshold": 0.46342019357760295,
+      "precision": 0.5691056910569106,
+      "recall": 0.33175355450236965,
+      "f1": 0.41916167664670656,
+      "predicted_positive": 123,
+      "support": 211,
+      "true_positive": 70,
+      "false_positive": 53,
+      "roc_auc": 0.9897341379906721,
+      "average_precision": 0.4349092144095641
+    },
+    "indirect_test": {
+      "threshold": 0.46342019357760295,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "predicted_positive": 0,
+      "support": 12,
+      "true_positive": 0,
+      "false_positive": 0,
+      "roc_auc": 0.875,
+      "average_precision": 0.8266115284497637
+    }
+  }
+}

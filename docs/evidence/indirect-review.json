@@ -1,0 +1,38 @@
+{
+  "training_out_of_fold": {
+    "threshold": 0.3728852049834541,
+    "precision": 0.5714285714285714,
+    "recall": 1.0,
+    "f1": 0.7272727272727273,
+    "predicted_positive": 28,
+    "support": 16,
+    "true_positive": 16,
+    "false_positive": 12,
+    "roc_auc": 0.4739583333333333,
+    "average_precision": 0.6485568072922949
+  },
+  "indirect_test": {
+    "threshold": 0.3728852049834541,
+    "precision": 0.5217391304347826,
+    "recall": 1.0,
+    "f1": 0.6857142857142857,
+    "predicted_positive": 23,
+    "support": 12,
+    "true_positive": 12,
+    "false_positive": 11,
+    "roc_auc": 0.8333333333333333,
+    "average_precision": 0.8338934826067178
+  },
+  "jigsaw_test": {
+    "threshold": 0.3728852049834541,
+    "precision": 0.0033025725301814046,
+    "recall": 0.990521327014218,
+    "f1": 0.006583195527206867,
+    "predicted_positive": 63284,
+    "support": 211,
+    "true_positive": 209,
+    "false_positive": 63075,
+    "roc_auc": 0.6366427181540735,
+    "average_precision": 0.007973606447722771
+  }
+}

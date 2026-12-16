@@ -2,23 +2,46 @@
 
 **MLOps & AI Systems · 25 Aralık 2026 · Yaklaşık 5 dakika**
 
+[12 sayfalık sunum PDF’i](MLOps-Toxic-Teslim-6f0964a.pdf) · [Teslim kontrol listesi](Teslim-Kontrol-Listesi.md)
+
 ## Sunumdan önce
 
 1. [Canlı paneli](https://mlops-toxic-demoatsha256.onrender.com/) oturum açmadan aç. Render Free uyumuşsa modelin hazırlanmasını bekle. Hocanın deneyeceği adres bu bağlantı.
 2. [Canlı /ready](https://mlops-toxic-demoatsha256.onrender.com/ready) isteğinin HTTP 200 ve `model_loaded=true` döndürdüğünü kontrol et. Deney kaydını göstermek için yerel MLflow'da `toxic-clf/1` ve ilişkili çalışmayı aç.
-3. [Örnek JSON'u](../examples/ornek-yorumlar.json), [değerlendirme raporunu](degerlendirme.md) ve [59c1036 canlı dağıtım kaydını](https://github.com/burakgundus/mlops-toxic/actions/runs/47836345062) hazır tut.
+3. [Örnek JSON'u](../examples/ornek-yorumlar.json), [değerlendirme raporunu](degerlendirme.md) ve [6f0964a canlı dağıtım kaydını](https://github.com/burakgundus/mlops-toxic/actions/runs/49803566466) hazır tut. Prova için Türkçe bölümünden ilk örneği gönder. Bu işlem Türkçe modelin de yanıt verdiğini gösterir.
 4. İzlemeyi göstereceksen [yerel Prometheus ve Grafana demosunu](izleme.md) başlat ve örnek trafiği hazırla.
 
 ## Gösterim
 
 | Süre | Ekran | Anlatım |
 | --- | --- | --- |
-| 0:35 | Sunum, problem | İngilizce yanıtlar altı bağımsız etiketle puanlanıyor. Moderatör, hangi yorumları önce inceleyeceğini belirliyor. |
-| 0:55 | DVC ve MLflow | DVC işaretçisini ve MinIO'dan geri çekilen dosyanın MD5'ini göster. Great Expectations ve TF-IDF adımlarını anlat. MLflow'da `champion` takma adının canlı imajın kaynak modeliyle eşleştiğini göster. |
-| 1:35 | Panel | **Örnekleri yükle → Yorumları analiz et**. Sekiz örneğin üçünün işaretlendiğini göster. **İşaretlenenler** filtresini seç, `find you` ara ve **6 etiketi göster** bölümünü aç. |
-| 0:45 | JSON ve CSV | JSON dosyası sekmesinden örnek dosyayı içe aktar ve tekrar analiz et. Bir filtre açıkken CSV indir. CSV'nin sekiz analizin tamamını içerdiğini göster. |
-| 0:45 | API ve CI/CD | `/docs` üzerinden `POST /predict` ile bir yorum gönder. `/ready` ve GitHub Actions'ta testten Render yayınına giden dört işi göster. CI konteyner denemesi sentetik model, yayımlama işi kayıtlı Jigsaw modeli kullanıyor. |
-| 0:45 | Ölçüm ve sınırlar | Doğrulama ROC-AUC'si ile ayrı Jigsaw testinin precision, recall ve F1 değerlerini göster. X entegrasyonu için HTTP 402 durumunu ve yerel örneklerin kaynağını açıkla. |
+| 0:25 | Problem | Panelin moderatörün inceleyeceği yorumlara öncelik verdiğini anlat. |
+| 0:45 | DVC ve MLflow | DVC işaretçisini, geri çekilen dosyanın MD5'ini ve Registry'deki `champion` kaydını göster. |
+| 0:55 | İngilizce panel | **Örnekleri yükle → Yorumları analiz et**. Sekiz örneğin üçü işaretlenir. `find you` ara, altı skoru aç ve `toxic` ile `threat` arasındaki farkı göster. |
+| 1:10 | Türkçe pilot | PDF sayfa 8'den canlı panele geç. Aşağıdaki üç yorumu tek tek gönder. |
+| 1:00 | Dolaylı tehdit | PDF sayfa 10'da sentetik testin iki sütununu birlikte anlat. |
+| 0:45 | Yayın ve kapanış | Dört başarılı GitHub Actions işini ve Render sürümünü göster. İstenirse örnek JSON'u içe aktar, CSV indir veya HTML demosunu aç. |
+
+### Canlı Türkçe pilotta ne göstereceğim?
+
+1. [Canlı panelde](https://mlops-toxic-demoatsha256.onrender.com/) **Türkçe · Saldırgan ifade taraması (deneysel)** bölümünü aç.
+2. Aşağıdaki yorumlardan birini **Türkçe yorum** alanına yapıştır ve **Türkçe yorumu analiz et** düğmesine bas. Her sonuçtan sonra önceki metni silip sıradakini gir.
+
+| Sınıfta girilecek yorum | Canlı sürümde görülen skor | Panel kararı |
+|---|---:|---|
+| Yardımın için teşekkürler. | 0,0555 | Eşik altında |
+| Sen tam bir aptalsın. | 0,9038 | İnceleme için işaretlendi |
+| Bu karara katılmıyorum, gerekçesini paylaşabilir misin? | 0,0684 | Eşik altında |
+
+**Söyle:** “Türkçe pilot genel saldırganlığı tek skorla ölçüyor. Karar eşiği 0,5337. Bu örnekte hakaret incelemeye girdi, gerekçeli itiraz eşik altında kaldı. Son kararı moderatör verir.” Bu üç yorum canlı formun işleyişini gösterir. Model başarısı sorulursa ayrı OffensEval-TR testindeki 3.528 yorumda saldırgan sınıfı için isabetin %63,1, yakalama oranının %60,9 ve F1'in 0,620 olduğunu belirt. [Ölçüm kaydı](evidence/offenseval-tr-pilot.json)
+
+### Dolaylı tehdidi sınıfta nasıl anlatacağım?
+
+“Bir test yorumunda konuşmacı, tartışmadan sonra karşısındakinin buz torbasına ihtiyaç duyacağını ima ediyor. Bir sporcunun antrenmandan sonra buz torbası istemesi ise olağan bir durum. Aynı sözcükler geçse de muhatap ve bağlam anlamı değiştiriyor.”
+
+“Proje için yazdığımız İngilizce testte 12 dolaylı tehdit ve 12 zararsız yorum vardı. Canlı model 0,5 eşiğinde hiçbirine tehdit etiketi vermedi. Ayrı bir aday 12 tehdidin hepsini yakaladı ama 12 zararsız yorumun 11'ini de işaretledi. Bu yüzden o adayı yayına almadık. Düşük skoru gördüğümde yorumun güvenli olduğuna yalnızca bu skordan karar veremem.”
+
+Bu iki cümle sınıf için Türkçe özetlerdir. Ölçüm özgün İngilizce metinlerle yapıldı. Küçük sentetik setin etiketlerini bağımsız bir değerlendirici doğrulamadı. Jigsaw'un ayrı testinde mevcut model 211 tehdidin 62'sini yakaladı. Bunlar iki ayrı test sonucudur. [Mevcut model ve ek eğitim deneyi](evidence/indirect-augmentation.json) · [Dolaylı tehdit adayı](evidence/indirect-review.json)
 
 İzleme için ayrıca 45 saniye ayır. Yerel Grafana ekranında demo trafiğinden oluşan gecikme, boş girdi ve işaretlenen yorum oranlarını göster. Komutlar ve ölçüm kaydı [izleme rehberinde](izleme.md).
 
@@ -37,7 +60,7 @@ Resmî X API toplayıcısının önceki canlı denemesi HTTP 402 döndürdü. Ot
 
 ## Panel açılmazsa
 
-Önce canlı [hazırlık adresini](https://mlops-toxic-demoatsha256.onrender.com/ready) kontrol et. Sonra gerekirse aşağıdaki yerel yedek akışı kullan.
+Önce canlı [hazırlık adresini](https://mlops-toxic-demoatsha256.onrender.com/ready) kontrol et. Sonra gerekirse depo kökünde [README’deki temiz kurulum adımlarıyla](../README.md) başlattığın yerel servisi ve aynı PowerShell oturumunda tanımladığın `$compose` değişkenini kullan.
 
 ```powershell
 Invoke-RestMethod http://127.0.0.1:18000/ready
@@ -47,4 +70,4 @@ Invoke-RestMethod http://127.0.0.1:18000/predict/batch -Method Post `
   -ContentType 'application/json' -Body $body | ConvertTo-Json -Depth 6
 ```
 
-Model servisi hazır değilse, sunumdaki panel görüntüsünü daha önce alınmış bir demo kanıtı olarak göster. Ayrı Jigsaw testinin sonuçları ve model kimliği değerlendirme raporunda durur.
+Model servisi hazır değilse PDF'in 8. sayfasındaki üç skoru önceki canlı provanın sonuçları olarak göster. Ardından 10. sayfadaki çevrimdışı İngilizce deneyini anlat.

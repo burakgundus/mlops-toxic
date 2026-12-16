@@ -1,33 +1,20 @@
 # mlops-toxic teslim kontrol listesi
 
-**Teslim 25 Aralık 2026 · Durum 29 Kasım 2026.** Ekim ayındaki ön sunumun beş aşaması teslim kapsamını belirliyor. Bu liste slaytları güncel uygulama ve kanıtlarla eşleştirir.
+**Teslim tarihi 25 Aralık 2026.** Yazılı rubrik paylaşılmadığı için kapsam, ön sunumdaki beş aşama ve hocanın canlı demo talebi üzerinden izlendi.
 
-| Ön sunumdaki aşama | Güncel durum | Teslim için kalan |
-| --- | --- | --- |
-| 01 · Setup (s. 3) | Temiz Poetry kurulumu ve ayrı Docker Compose ortamı doğrulandı. | Son kaynak sürümünde kalite kontrollerini ve GitHub CI çalışmasını birlikte kaydet. |
-| 02 · Data (s. 4) | 159.571 yorum, altı etiket ve 22 Great Expectations kontrolü doğrulandı. DVC nesnesi yerel MinIO üzerinden boş bir ikinci dizine geri çekildi ve MD5 eşleşti. [DVC ve MinIO](veri-surumleme.md) | İki çalışma diziniyle yapılan yerel MinIO provasını sunuma ekle. |
-| 03 · Model (s. 5) | TF-IDF, altı lojistik regresyon, Optuna, MLflow ve ayrı Jigsaw testi doğrulandı. Registry `champion` takma adı, yayın kaynağıyla aynı artifact'lere sahip `toxic-clf/1` sürümüne bağlandı. [Registry eşlemesi](dagitim.md#mlflowda-canlı-modelin-karşılığı) | Canlı model eşlemesini ve aday kararını sunuma ekle. |
-| 04 · Deploy (s. 6) | `59c1036` için ana dalda test, Docker, GHCR ve Render adımları geçti. Canlıda sekiz referans tahmin ve dört yorumlu HTML demosu doğrulandı. [GitHub Actions kaydı](https://github.com/burakgundus/mlops-toxic/actions/runs/47836345062) | Prova sırasında canlı bağlantıyı aç. |
-| 05 · Monitor (s. 7) | Render sağlık kontrolü, yerel Prometheus/Grafana, Evidently kayma uyarısı ve ayrı Jigsaw testinde aday model değerlendirmesi doğrulandı. [İzleme rehberi](izleme.md) · [Veri kayması](veri-kaymasi.md) · [Aday kararı](aday-model.md) | Ölçülen kayma uyarısını ve aday seçimi kararını sunuma ekle. |
+[Sunum PDF’i](MLOps-Toxic-Teslim-6f0964a.pdf) · [Beş dakikalık demo rehberi](On-Kontrol-Demo-Rehberi.md) · [Canlı panel](https://mlops-toxic-demoatsha256.onrender.com/)
 
-## Teslim paketinin temeli
+| Ön sunumdaki aşama | Doğrulanan sonuç | Kanıt |
+|---|---|---|
+| Kurulum | Taze Poetry ortamı ve ayrı Docker volume’larıyla kurulum denendi. Türkçe pilot sürümünde yerelde 58 test geçti. | [Kurulum](../README.md) · [Yayın kontrolleri](https://github.com/burakgundus/mlops-toxic/actions/runs/49803566466) |
+| Veri | 159.571 İngilizce yorum, altı etiket ve 22 veri kontrolü. Yerel MinIO’dan boş dizine çekilen DVC nesnesinin MD5 değeri eşleşti. | [Veri sürümleme](veri-surumleme.md) · PDF s. 2 |
+| Model | MLflow’daki tarihsel doğrulama ROC-AUC’si ve ayrı Jigsaw testinin etiket bazlı sonuçları raporlandı. Sunum, aday kararını ve dolaylı tehdit sınırını içeriyor. Türkçe pilot OffensEval-TR’de ayrıca ölçüldü. | [İngilizce değerlendirme](degerlendirme.md) · [Türkçe ölçümler](evidence/offenseval-tr-pilot.json) · PDF s. 3–5, 8–10 |
+| Yayın | Uygulama sürümü `6f0964a` için GitHub Actions test, konteyner, GHCR ve Render adımları geçti. Sekiz İngilizce referans tahmini eşleşti. Canlı panelde üç Türkçe yorum denendi. | [Dağıtım kaydı](https://github.com/burakgundus/mlops-toxic/actions/runs/49803566466) · PDF s. 6–8 |
+| İzleme | Render sağlık kontrolü, yerel Prometheus/Grafana ölçümleri ve kontrollü Evidently veri kayması deneyi belgelendi. | [İzleme](izleme.md) · [Veri kayması](veri-kaymasi.md) · PDF s. 11 |
 
-- [x] Docker, panel/değerlendirme ve otomatik dağıtım değişiklikleri sırasıyla PR #1, PR #2 ve PR #3 ile birleşti.
-- [x] Ham verinin DVC MD5'ini ve veri doğrulamasını kaydet. 159.571 satıra ait eğitim dosyasının MD5'i eşleşti. Great Expectations 22 kontrolü geçti.
-- [x] Taze Poetry ortamı ve ayrı Docker volume'larıyla kurulum yolunu doğrula. [Kurulum](../README.md) ve [ölçüm kayıtları](degerlendirme.md).
-- [x] Panel, tekli/toplu API, JSON, filtre ve CSV akışını prova et. [Demo rehberi](On-Kontrol-Demo-Rehberi.md).
-- [x] MLflow'daki tarihsel ROC-AUC'yi ve ayrı testteki etiket metriklerini raporla. [Değerlendirme](degerlendirme.md).
-- [x] GitHub Actions kanıtını yerel değişikliklerin testlerinden ayır. [PR #2 CI çalışması](https://github.com/burakgundus/mlops-toxic/actions/runs/41438554610).
-- [x] `59c1036` için ana dalda test, konteyner, yayımlama ve canlı dağıtım adımlarını doğrula. [Tam CI/CD kaydı](https://github.com/burakgundus/mlops-toxic/actions/runs/47836345062)
-- [x] Canlı HTTPS bağlantısını oturum açmadan test et. Render Free üzerinde tekli tahmin, sekiz örnek JSON, filtre ve sekiz satır CSV doğrulandı. [Canlı panel](https://mlops-toxic-demoatsha256.onrender.com/)
-- [x] API izleme demosunu kayıtlı modelle çalıştır. Prometheus sayaçlarını, Grafana sorgularını ve demo trafiğini [izleme rehberinde](izleme.md) kaydet.
-- [ ] Sunumu teslim edilecek makine ve ekranla bir kez prova et. MLflow sürümünü, panel JSON'unu ve yedek kanıtları sunumdan önce aç.
+## Teslim günü
 
-## Kalan işleri tamamlama sırası
+- [ ] Sunum yapacağın bilgisayar ve ağda PDF’i aç. Beş dakikalık akışı baştan sona prova et. Canlı paneli, MLflow kaydını ve yedek örnekleri önceden hazırla.
+- [ ] Hocanın belirttiği teslim kanalından PDF’i, depo ve canlı panel bağlantılarını ilet. Gönderim kaydını sakla.
 
-1. Son teslim commit'ini, CI/CD kanıtını, değerlendirmeyi ve izleme demosunu sunuma ekle.
-2. Canlı moderasyon akışını ve yerel izleme kanıtlarını teslim makinesinde prova et.
-
-## X entegrasyonu
-
-Canlı panel örnek JSON ile çalışıyor. Resmî X API toplayıcısının canlı erişimi önceki denemede HTTP 402 döndürdü. Canlı X erişimi ve HTML scraping ayrı kapsam kararları. HTML gösterimi gerekirse kontrol ettiğimiz bir sayfadan örnek metni çıkarıp JSON olarak panele verebiliriz. [X entegrasyonu](x-integration.md)
+Panelin HTML demosu projenin kendi örnek sayfasını kullanır. Resmî X API denemesinde HTTP 402 alındı. Canlı X erişimi hocanın önerisiydi. Ücretli erişim bu teslim için açık bir gereklilik olarak bildirilmedi. [X kapsamı](x-integration.md)
