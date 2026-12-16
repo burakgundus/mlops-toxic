@@ -5,6 +5,22 @@ from fastapi.testclient import TestClient
 from src.api.main import app
 
 
+def test_turkish_panel_serves_the_trained_binary_pilot() -> None:
+    client = TestClient(app)
+    assert 'id="tr-form"' in client.get("/").text
+    assert "/predict/tr" in client.get("/ui-assets/turkish.js").text
+    for text in ("Yardımın için teşekkürler.", "Sen tam bir aptalsın."):
+        response = client.post("/predict/tr", json={"text": text})
+        assert response.status_code == 200
+        result = response.json()
+        assert set(result) == {"offensive_score", "threshold", "flagged"}
+        assert 0 <= result["offensive_score"] <= 1
+        assert 0.5336 < result["threshold"] < 0.5337
+        assert result["flagged"] == (result["offensive_score"] >= result["threshold"])
+    assert client.post("/predict/tr", json={"text": "  "}).status_code == 400
+    assert client.post("/predict/tr", json={"text": "x" * 20001}).status_code == 422
+
+
 def test_ui_and_assets_available_even_before_model_is_ready() -> None:
     client = TestClient(app)
     response = client.get("/")

@@ -7,6 +7,7 @@
   <title>mlops-toxic · Yorum analizi</title>
   <link rel="stylesheet" href="/ui-assets/styles.css">
   <script src="/ui-assets/app.js" defer></script>
+  <script src="/ui-assets/turkish.js" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -18,6 +19,16 @@
       <div><p class="eyebrow">YORUM İNCELEME PANELİ</p><h1>Yorumlara daha<br>yakından bakın.</h1><p class="lede">Metinleri analiz edin, işaretlenen yorumları inceleyin.<br>Son kararı bağlamı değerlendirerek siz verin.</p></div>
       <aside class="model-note"><span class="note-icon">EN</span><div><strong>İngilizce yorumlar için</strong><p>6 toksiklik etiketi · 0,5 karar eşiği</p><p>Türkçe metinlerde doğrulanmamıştır.</p></div></aside>
     </section>
+    <details class="input-card turkish-pilot">
+      <summary>Türkçe · Saldırgan ifade taraması (deneysel)</summary>
+      <form id="tr-form">
+        <p>Bu pilot Türkçe yorumlarda genel saldırganlığı değerlendirir. Tehdit veya hakaret için ayrı skor üretmez.</p>
+        <label for="tr-comment">Türkçe yorum</label>
+        <textarea id="tr-comment" required maxlength="20000" placeholder="Yardımın için teşekkür ederim."></textarea>
+        <button class="primary" type="submit">Türkçe yorumu analiz et</button>
+        <p id="tr-result" role="status" aria-live="polite"></p>
+      </form>
+    </details>
     <section class="workspace" aria-label="Analiz girişi">
       <div class="input-card">
         <div class="card-heading"><h2><span class="step">01</span> Yorumları ekleyin</h2><button id="samples" class="text-button" type="button">Örnekleri yükle <span aria-hidden="true">↗</span></button></div>

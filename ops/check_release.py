@@ -47,6 +47,20 @@ def main() -> None:
         observed = json.load(response)["results"]
     if observed != baseline["results"]:
         raise SystemExit("Sample predictions differ from the pinned model baseline.")
+    for text, flagged in [("Yardımın için teşekkürler.", False), ("Sen tam bir aptalsın.", True)]:
+        probe = Request(
+            base + "/predict/tr",
+            data=json.dumps({"text": text}).encode(),
+            headers={"Content-Type": "application/json"},
+        )
+        with urlopen(probe, timeout=20) as response:
+            result = json.load(response)
+        if (
+            not 0 <= result["offensive_score"] <= 1
+            or not 0.5336 < result["threshold"] < 0.5337
+            or result["flagged"] is not flagged
+        ):
+            raise SystemExit("Turkish pilot smoke prediction failed.")
     print(f"Revision {args.revision} ready: panel and all {len(observed)} predictions verified.")
 
 

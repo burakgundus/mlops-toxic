@@ -1,14 +1,18 @@
 """HTTP serving for the pyfunc model registered by the training pipeline."""
 
+import hashlib
 import logging
 import math
 import os
+import re
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from functools import lru_cache
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Protocol, cast
 
+import joblib
 import mlflow
 import mlflow.pyfunc
 import pandas as pd
@@ -19,6 +23,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from pydantic import BaseModel, Field
+from sklearn.pipeline import Pipeline
 from starlette.middleware.base import RequestResponseEndpoint
 
 from src.api.metrics import PREDICTION_ROUTES, PredictionMetrics
@@ -125,6 +130,38 @@ class CommentResponse(BaseModel):
     probabilities: dict[str, float]
     is_toxic: bool
     flagged_labels: list[str]
+
+
+class TurkishResponse(BaseModel):
+    offensive_score: float
+    threshold: float
+    flagged: bool
+
+
+@lru_cache(maxsize=1)
+def _turkish_pilot() -> tuple[Pipeline, float]:
+    path = UI_DIRECTORY.parent / "models" / "turkish-offensive.joblib"
+    with path.open("rb") as stream:
+        digest = hashlib.file_digest(stream, "sha256").hexdigest()
+        if digest != "f002406f85fa4c984747d4d7e5f307484cf7292a8e5b9b350f2794dd9b6809c7":
+            raise ValueError("Unexpected Turkish pilot artifact")
+        stream.seek(0)
+        artifact = joblib.load(stream)
+    return artifact["pipeline"], float(artifact["threshold"])
+
+
+@app.post("/predict/tr", response_model=TurkishResponse, tags=["Inference"])
+def predict_turkish(request: CommentRequest) -> TurkishResponse:
+    text = re.sub(r"\s+", " ", request.text).strip()
+    if not text:
+        raise HTTPException(status_code=400, detail="Türkçe bir yorum girin.")
+    try:
+        model, threshold = _turkish_pilot()
+    except (OSError, ValueError) as exc:
+        logger.exception("Turkish pilot unavailable")
+        raise HTTPException(status_code=503, detail="Türkçe pilot yüklenemedi.") from exc
+    score = float(model.predict_proba([text])[0, 1])
+    return TurkishResponse(offensive_score=score, threshold=threshold, flagged=score >= threshold)
 
 
 class BatchCommentRequest(BaseModel):

@@ -1,0 +1,50 @@
+{
+  "source": "https://coltekin.github.io/offensive-turkish/offenseval2020-turkish.zip",
+  "source_sha256": "7977e96255dbc9b8d14893f1b14cbe3dec53c70358503c062c5a59720ec9c2f2",
+  "label_map": {
+    "NOT": 0,
+    "OFF": 1
+  },
+  "official_train_rows": 31756,
+  "train_rows_after_dedup_and_split": 25396,
+  "validation_rows": 6349,
+  "official_test_rows": 3528,
+  "test_rows_overlapping_normalized_training_text": 3,
+  "validation": {
+    "threshold": 0.5336531996412016,
+    "precision": 0.5974338412189254,
+    "recall": 0.6076672104404568,
+    "f1": 0.6025070764253943,
+    "predicted_positive": 1247,
+    "support": 1226,
+    "true_positive": 745,
+    "false_positive": 502,
+    "roc_auc": 0.8477558106469911,
+    "average_precision": 0.6725765563744385
+  },
+  "official_test": {
+    "threshold": 0.5336531996412016,
+    "precision": 0.6309696092619392,
+    "recall": 0.6089385474860335,
+    "f1": 0.6197583511016347,
+    "predicted_positive": 691,
+    "support": 716,
+    "true_positive": 436,
+    "false_positive": 255,
+    "roc_auc": 0.8594615454913896,
+    "average_precision": 0.703099495127675
+  },
+  "disjoint_test_rows": 3525,
+  "disjoint_test": {
+    "threshold": 0.5336531996412016,
+    "precision": 0.6309696092619392,
+    "recall": 0.6089385474860335,
+    "f1": 0.6197583511016347,
+    "predicted_positive": 691,
+    "support": 716,
+    "true_positive": 436,
+    "false_positive": 255,
+    "roc_auc": 0.8594596180274497,
+    "average_precision": 0.7031658442554477
+  }
+}
