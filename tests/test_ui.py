@@ -5,6 +5,17 @@ from fastapi.testclient import TestClient
 from src.api.main import app
 
 
+def test_turkish_batch_order_and_limits() -> None:
+    client = TestClient(app)
+    path = "/predict/tr/batch"
+    pair = [{"text": "Teşekkürler."}, {"text": "Sen tam bir aptalsın."}]
+    expected = [client.post("/predict/tr", json=item).json() for item in pair]
+    assert client.post(path, json={"comments": pair * 50}).json()["results"] == expected * 50
+    for invalid in ([], pair * 51):
+        assert client.post(path, json={"comments": invalid}).status_code == 422
+    assert client.post(path, json={"comments": pair + [{"text": "  "}]}).status_code == 400
+
+
 def test_turkish_panel_serves_the_trained_binary_pilot() -> None:
     client = TestClient(app)
     assert 'id="tr-form"' in client.get("/").text

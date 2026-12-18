@@ -1,34 +1,82 @@
-const trForm = document.getElementById("tr-form");
-const trComment = document.getElementById("tr-comment");
-const trResult = document.getElementById("tr-result");
-const trNumber = new Intl.NumberFormat("tr-TR", {minimumFractionDigits: 4, maximumFractionDigits: 4});
+const trForm = byId("tr-form");
+const trComment = byId("tr-comment");
+const trResult = byId("tr-result");
+const samplesTR = [...trForm.querySelectorAll("[data-text]")];
+const formatTR = value => value.toFixed(4).replace(".", ",");
+let resultsTR = [];
 
-trComment.addEventListener("input", () => { trResult.textContent = ""; });
-trForm.addEventListener("submit", async (event) => {
+function clearTR() {
+  resultsTR = [];
+  byId("tr-review").hidden = true;
+  byId("tr-rows").replaceChildren();
+  trResult.replaceChildren();
+}
+
+function loadTR(text) {
+  clearTR();
+  trComment.value = text;
+  trComment.focus();
+}
+
+for (const sample of samplesTR) {
+  sample.onclick = () => loadTR(sample.dataset.text);
+}
+byId("tr-all").onclick = () => loadTR(samplesTR.map(item => item.dataset.text).join("\n"));
+trComment.oninput = clearTR;
+byId("tr-download").onclick = () => saveRows([
+  ["text", "offensive_score", "threshold", "flagged", "moderator_decision"],
+  ...resultsTR.map(item => [item.text, item.offensive_score, item.threshold, item.flagged, item.decision || "Bekliyor"])
+]);
+
+function renderTR() {
+  const flagged = resultsTR.filter(item => item.flagged).length;
+  const threshold = formatTR(resultsTR[0].threshold);
+  trResult.textContent = resultsTR.length + " yorum · Karar eşiği " + threshold;
+  drawCounts(byId("tr-chart"), resultsTR, [
+    ["İşaretlenen", flagged], ["Eşik altında", resultsTR.length - flagged]
+  ]);
+  resultsTR.forEach((item, index) => {
+    const row = element("div", undefined, "tr-row");
+    const status = item.flagged ? "İnceleme için işaretlendi" : "Eşik altında";
+    const score = formatTR(item.offensive_score);
+    const bar = element("meter");
+    bar.value = item.offensive_score;
+    bar.high = item.threshold;
+    bar.optimum = 0;
+    bar.setAttribute("aria-label", "Saldırganlık skoru");
+    const cell = element("div", "Saldırganlık skoru " + score);
+    cell.append(bar);
+    row.append(element("span", item.text), element("span", status, item.flagged ? "badge flagged" : "badge"), cell, reviewSelect(item, index));
+    byId("tr-rows").append(row);
+  });
+  byId("tr-review").hidden = false;
+}
+
+trForm.onsubmit = async event => {
   event.preventDefault();
-  const text = trComment.value.trim();
-  if (!text) {
-    trResult.textContent = "Türkçe bir yorum girin.";
-    return;
-  }
-  const button = trForm.querySelector("button");
-  button.disabled = true;
-  trComment.readOnly = true;
-  trResult.textContent = "Yorum analiz ediliyor…";
+  clearTR();
+  const lines = trComment.value.split(/\r?\n/).filter(line => line.trim());
   try {
-    const response = await fetch("/predict/tr", {
+    const comments = validateComments(lines.map(text => ({text})));
+    for (const control of trForm.elements) control.disabled = true;
+    trResult.textContent = "Analiz ediliyor…";
+    const single = comments.length === 1;
+    const response = await fetch(single ? "/predict/tr" : "/predict/tr/batch", {
       method: "POST",
       headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({text}),
+      body: JSON.stringify(single ? comments[0] : {comments}),
+      signal: AbortSignal.timeout(120000)
     });
-    if (!response.ok) throw new Error("prediction failed");
-    const result = await response.json();
-    const status = result.flagged ? "İnceleme için işaretlendi." : "Skor eşik altında.";
-    trResult.textContent = `${status} Saldırganlık skoru ${trNumber.format(result.offensive_score)} · Karar eşiği ${trNumber.format(result.threshold)}`;
-  } catch {
-    trResult.textContent = "Türkçe pilot şu anda yanıt veremiyor. Tekrar deneyin.";
+    if (!response.ok) throw new Error("Türkçe pilot yanıt veremedi. Tekrar deneyin.");
+    const data = await response.json();
+    const scores = single ? [data] : data.results;
+    if (scores.length !== comments.length) throw new Error("Eksik sonuç alındı.");
+    resultsTR = scores.map((item, index) => ({...item, text: comments[index].text}));
+    renderTR();
+  } catch (error) {
+    trResult.textContent = error instanceof TypeError || error.name === "TimeoutError"
+      ? "Bağlantıyı kontrol edip tekrar deneyin." : error.message;
   } finally {
-    trComment.readOnly = false;
-    button.disabled = false;
+    for (const control of trForm.elements) control.disabled = false;
   }
-});
+};

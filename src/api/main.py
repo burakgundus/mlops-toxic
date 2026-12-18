@@ -152,20 +152,38 @@ def _turkish_pilot() -> tuple[Pipeline, float]:
 
 @app.post("/predict/tr", response_model=TurkishResponse, tags=["Inference"])
 def predict_turkish(request: CommentRequest) -> TurkishResponse:
-    text = re.sub(r"\s+", " ", request.text).strip()
-    if not text:
+    return _turkish_results([request])[0]
+
+
+def _turkish_results(comments: list[CommentRequest]) -> list[TurkishResponse]:
+    texts = [re.sub(r"\s+", " ", item.text).strip() for item in comments]
+    if not all(texts):
         raise HTTPException(status_code=400, detail="Türkçe bir yorum girin.")
     try:
         model, threshold = _turkish_pilot()
     except (OSError, ValueError) as exc:
         logger.exception("Turkish pilot unavailable")
         raise HTTPException(status_code=503, detail="Türkçe pilot yüklenemedi.") from exc
-    score = float(model.predict_proba([text])[0, 1])
-    return TurkishResponse(offensive_score=score, threshold=threshold, flagged=score >= threshold)
+    results = []
+    # Bound character n-gram memory for large batches on the demo server.
+    for start in range(0, len(texts), 5):
+        for value in model.predict_proba(texts[start : start + 5])[:, 1]:
+            score = float(value)
+            results.append(
+                TurkishResponse(
+                    offensive_score=score, threshold=threshold, flagged=score >= threshold
+                )
+            )
+    return results
 
 
 class BatchCommentRequest(BaseModel):
     comments: list[CommentRequest] = Field(min_length=1, max_length=100)
+
+
+@app.post("/predict/tr/batch", tags=["Inference"])
+def predict_turkish_batch(request: BatchCommentRequest) -> dict[str, list[TurkishResponse]]:
+    return {"results": _turkish_results(request.comments)}
 
 
 class BatchCommentResponse(BaseModel):

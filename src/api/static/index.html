@@ -12,26 +12,39 @@
 <body>
   <header class="topbar">
     <a class="brand" href="/" aria-label="Ana sayfa"><span class="brand-mark">m.</span>mlops<span class="brand-light">-toxic</span></a>
-    <div class="topbar-right"><span class="local-label">YEREL ÇALIŞMA ALANI</span><span id="health" class="health" role="status">Model kontrol ediliyor…</span></div>
+    <div class="topbar-right"><span class="local-label">İNGİLİZCE MODEL</span><span id="health" class="health" role="status">Model kontrol ediliyor…</span></div>
   </header>
   <main>
     <section class="intro">
       <div><p class="eyebrow">YORUM İNCELEME PANELİ</p><h1>Yorumlara daha<br>yakından bakın.</h1><p class="lede">Metinleri analiz edin, işaretlenen yorumları inceleyin.<br>Son kararı bağlamı değerlendirerek siz verin.</p></div>
-      <aside class="model-note"><span class="note-icon">EN</span><div><strong>İngilizce yorumlar için</strong><p>6 toksiklik etiketi · 0,5 karar eşiği</p><p>Türkçe metinlerde doğrulanmamıştır.</p></div></aside>
+      <aside class="model-note"><span class="note-icon">EN</span><div><strong>İngilizce yorumlar</strong><p>6 toksiklik etiketi · 0,5 karar eşiği</p><p>Dolaylı tehditler eşik altında kalabilir.</p></div></aside>
     </section>
     <details class="input-card turkish-pilot">
       <summary>Türkçe · Saldırgan ifade taraması (deneysel)</summary>
       <form id="tr-form">
-        <p>Bu pilot Türkçe yorumlarda genel saldırganlığı değerlendirir. Tehdit veya hakaret için ayrı skor üretmez.</p>
+        <p>Her satıra bir yorum yazın. En fazla 100 yorum için genel saldırganlık skoru hesaplanır. Tehdit ve hakareti ayrı ayrı ölçmez.</p>
+        <div class="tr-samples" role="group" aria-label="Türkçe örnekler">
+          Örnek yükle
+          <button type="button" data-text="Yardımın için teşekkürler.">Teşekkür</button>
+          <button type="button" data-text="Sen tam bir aptalsın.">Hakaret</button>
+          <button type="button" data-text="Bu karara katılmıyorum, gerekçesini paylaşabilir misin?">İtiraz</button>
+          <button type="button" id="tr-all">Üçünü yükle</button>
+        </div>
         <label for="tr-comment">Türkçe yorum</label>
-        <textarea id="tr-comment" required maxlength="20000" placeholder="Yardımın için teşekkür ederim."></textarea>
+        <textarea id="tr-comment" required maxlength="2000100" placeholder="Yardımın için teşekkür ederim."></textarea>
         <button class="primary" type="submit">Türkçe yorumu analiz et</button>
         <p id="tr-result" role="status" aria-live="polite"></p>
       </form>
+      <section id="tr-review" hidden>
+        <div class="section-heading"><h2>Türkçe sonuçlar</h2><button id="tr-download" class="secondary">CSV indir ↓</button></div>
+        <div id="tr-chart" class="distribution"></div>
+        <div id="tr-rows"></div>
+        <p>Kararlar bu analiz boyunca tarayıcıda kalır. Yeni girişten önce CSV indirin.</p>
+      </section>
     </details>
     <section class="workspace" aria-label="Analiz girişi">
       <div class="input-card">
-        <div class="card-heading"><h2><span class="step">01</span> Yorumları ekleyin</h2><button id="samples" class="text-button" type="button">Örnekleri yükle <span aria-hidden="true">↗</span></button></div>
+        <div class="card-heading"><h2>İngilizce yorumlar</h2><button id="samples" class="text-button" type="button">Örnekleri yükle <span aria-hidden="true">↗</span></button></div>
         <div class="tabs" role="tablist" aria-label="Giriş yöntemi">
           <button id="text-tab" class="tab active" role="tab" aria-selected="true" aria-controls="text-panel" type="button">Metin girişi</button>
           <button id="file-tab" class="tab" role="tab" aria-selected="false" aria-controls="file-panel" type="button">JSON dosyası</button>
@@ -58,13 +71,14 @@
     <section class="results-section" aria-labelledby="results-title">
       <div class="section-heading"><div><p class="eyebrow">İNCELEME ALANI</p><h2 id="results-title">Analiz sonuçları</h2></div><button id="download" class="secondary" type="button" disabled>CSV indir ↓</button></div>
       <div id="summary" class="summary" hidden><div><span>Analiz edilen</span><strong id="total">0</strong></div><div><span>İşaretlenen</span><strong id="flagged" class="warning-number">0</strong></div><div><span>Eşik altında</span><strong id="unflagged">0</strong></div></div>
+      <div id="en-chart" class="distribution" hidden></div>
       <div class="results-card">
         <div class="filters"><label><span class="sr-only">Yorumlarda ara</span><input id="search" type="search" placeholder="Yorumlarda ara…"></label><label><span class="sr-only">Durum filtresi</span><select id="status-filter"><option value="all">Tüm durumlar</option><option value="flagged">İşaretlenenler</option><option value="unflagged">Eşik altındakiler</option></select></label><label><span class="sr-only">Etiket filtresi</span><select id="label-filter"><option value="all">Tüm etiketler</option><option>toxic</option><option>severe_toxic</option><option>obscene</option><option>threat</option><option>insult</option><option>identity_hate</option></select></label></div>
         <div id="empty" class="empty"><div class="empty-icon" aria-hidden="true">≡</div><h3>İlk yorumunuzu analiz edin</h3><p>Sonuçlar, etiketler ve model skorları burada görünecek.</p></div>
-        <div id="table-wrap" class="table-wrap" hidden><table><thead><tr><th scope="col">Yorum</th><th scope="col">Durum / Etiketler</th><th scope="col">Model skorları</th></tr></thead><tbody id="rows"></tbody></table></div>
+        <div id="table-wrap" class="table-wrap" hidden><table><thead><tr><th scope="col">Yorum</th><th scope="col">Durum / Etiketler</th><th scope="col">Model skorları</th><th scope="col">Moderatör kararı</th></tr></thead><tbody id="rows"></tbody></table></div>
         <p id="result-count" class="result-count" aria-live="polite"></p>
       </div>
-      <p class="disclaimer">Skorlar model tahminleridir; doğruluk oranı değildir. Eşik altında kalan içerikler de bağlam açısından inceleme gerektirebilir. Örnek yorumlar gerçek X verisi değildir.</p>
+      <p class="disclaimer">Kararlar bu analiz boyunca tarayıcıda kalır. Yeni girişten önce CSV indirin. Eşik altında kalan içerikler de bağlam açısından inceleme gerektirebilir. Örnek yorumlar gerçek X verisi değildir.</p>
     </section>
   </main>
   <footer><span>mlops-toxic</span><span>MLOps &amp; AI Systems · Yorum analizi</span><a href="/docs">API belgeleri ↗</a></footer>

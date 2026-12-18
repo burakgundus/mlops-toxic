@@ -44,6 +44,7 @@ function validateComments(comments) {
 
 function resetResults() {
   state.results = [];
+  byId("en-chart").hidden = true;
   byId("summary").hidden = true;
   byId("download").disabled = true;
   showError("");
@@ -62,15 +63,27 @@ function selectMode(mode) {
   resetResults();
 }
 
-async function checkHealth() {
+let healthTimer;
+let healthSequence = 0;
+async function checkHealth(attempt = 0) {
+  const sequence = ++healthSequence;
+  clearTimeout(healthTimer);
   const health = byId("health");
   try {
     const response = await fetch("/ready", { signal: AbortSignal.timeout(10000) });
     const body = await response.json();
+    if (sequence !== healthSequence) return;
     if (!response.ok || !body.model_loaded) throw new Error("unavailable");
     health.textContent = "Model hazır";
     health.className = "health ready";
   } catch {
+    if (sequence !== healthSequence) return;
+    if (attempt < 5) {
+      health.textContent = "Bağlantı yeniden deneniyor…";
+      health.className = "health";
+      healthTimer = setTimeout(() => checkHealth(attempt + 1), 5000);
+      return;
+    }
     health.textContent = "Model hazır değil";
     health.className = "health unavailable";
   }
@@ -137,6 +150,9 @@ async function analyse() {
       throw new Error("API beklenen biçimde sonuç döndürmedi. Yeniden deneyin.");
     }
     state.results = body.results;
+    drawCounts(byId("en-chart"), state.results, LABELS.map(label => [
+      label, state.results.filter(item => item.flagged_labels.includes(label)).length
+    ]));
     byId("total").textContent = String(state.results.length);
     const flagged = state.results.filter((result) => result.is_toxic).length;
     byId("flagged").textContent = String(flagged);
@@ -194,12 +210,19 @@ function renderResults() {
     const scoreList = element("div", undefined, "score-list");
     for (const label of LABELS) {
       const line = element("div", undefined, "score-line");
-      line.append(element("span", label), element("span", result.probabilities[label].toFixed(4)));
+      const bar = element("meter");
+      bar.setAttribute("aria-label", label);
+      bar.value = result.probabilities[label];
+      bar.high = 0.5;
+      bar.optimum = 0;
+      line.append(element("span", label), bar, element("span", bar.value.toFixed(4)));
       scoreList.append(line);
     }
     details.append(scoreList);
     scores.append(details);
-    row.append(comment, status, scores);
+    const decision = element("td");
+    decision.append(reviewSelect(result, index));
+    row.append(comment, status, scores, decision);
     rows.append(row);
   }
 }
@@ -220,7 +243,7 @@ async function importFile() {
     if (!data || typeof data !== "object") throw new Error("Dosyada comments veya replies listesi bulunamadı.");
     const comments = data.comments ?? data.replies;
     state.imported = validateComments(comments);
-    byId("file-info").textContent = `${file.name} · ${state.imported.length} yorum hazır. Dosya yalnızca tarayıcıda okunur; analizde yorum metinleri yerel API'ye gönderilir.`;
+    byId("file-info").textContent = `${file.name} · ${state.imported.length} yorum hazır. Dosya yalnızca tarayıcıda okunur; analizde yorum metinleri API'ye gönderilir.`;
   } catch (error) {
     byId("file-info").textContent = "Dosya yüklenemedi.";
     showError(error.message);
@@ -232,14 +255,18 @@ async function importFile() {
 
 function downloadCsv() {
   if (!state.results.length) return;
+  const rows = [["text", "is_toxic", "flagged_labels", ...LABELS, "moderator_decision"], ...state.results.map((result) =>
+    [result.text, result.is_toxic, result.flagged_labels.join("|"), ...LABELS.map((label) => result.probabilities[label]), result.decision || "Bekliyor"])];
+  saveRows(rows);
+}
+
+function saveRows(rows) {
   const escape = (value) => {
     let text = String(value);
     // Preserve untrusted comments as text when opened in spreadsheet software.
     if (/^[\s]*[=+@\-\t\r\n]/.test(text)) text = "'" + text;
     return '"' + text.replaceAll('"', '""') + '"';
   };
-  const rows = [["text", "is_toxic", "flagged_labels", ...LABELS], ...state.results.map((result) =>
-    [result.text, result.is_toxic, result.flagged_labels.join("|"), ...LABELS.map((label) => result.probabilities[label])])];
   const csv = "\uFEFF" + rows.map((row) => row.map(escape).join(",")).join("\r\n");
   const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
   const link = element("a");
@@ -269,3 +296,29 @@ byId("label-filter").addEventListener("change", renderResults);
 byId("download").addEventListener("click", downloadCsv);
 void checkHealth();
 setInterval(() => { if (!state.busy) void checkHealth(); }, 30000);
+
+function reviewSelect(item, index) {
+  const select = element("select", undefined, "review-select");
+  select.setAttribute("aria-label", (index + 1) + ". yorum için moderatör kararı");
+  for (const name of ["Bekliyor", "Onayla", "İncelemeye al", "Reddet"]) {
+    select.add(new Option(name, name));
+  }
+  select.value = item.decision || "Bekliyor";
+  select.onchange = () => { item.decision = select.value; };
+  return select;
+}
+
+function drawCounts(container, items, counts) {
+  container.replaceChildren();
+  container.hidden = false;
+  container.append(element("strong", "Tüm yorumlarda dağılım"));
+  for (const [label, count] of counts) {
+    const row = element("div");
+    const bar = element("progress");
+    bar.max = items.length;
+    bar.value = count;
+    bar.setAttribute("aria-label", label);
+    row.append(element("span", label), bar, element("b", count + " / " + items.length));
+    container.append(row);
+  }
+}
