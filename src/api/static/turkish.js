@@ -35,7 +35,16 @@ function renderTR() {
   drawCounts(byId("tr-chart"), resultsTR, [
     ["İşaretlenen", flagged], ["Eşik altında", resultsTR.length - flagged]
   ]);
+  setupReview("tr", resultsTR, renderTRRows);
+  renderTRRows();
+  byId("tr-review").hidden = false;
+}
+
+function renderTRRows() {
+  const rows = byId("tr-rows");
+  rows.replaceChildren();
   resultsTR.forEach((item, index) => {
+    if (!matchesDecision("tr", item)) return;
     const row = element("div", undefined, "tr-row");
     const status = item.flagged ? "İnceleme için işaretlendi" : "Eşik altında";
     const score = formatTR(item.offensive_score);
@@ -46,10 +55,10 @@ function renderTR() {
     bar.setAttribute("aria-label", "Saldırganlık skoru");
     const cell = element("div", "Saldırganlık skoru " + score);
     cell.append(bar);
-    row.append(element("span", item.text), element("span", status, item.flagged ? "badge flagged" : "badge"), cell, reviewSelect(item, index));
-    byId("tr-rows").append(row);
+    row.append(element("span", item.text), element("span", status, item.flagged ? "badge flagged" : "badge"), cell, reviewSelect(item, index, "tr"));
+    rows.append(row);
   });
-  byId("tr-review").hidden = false;
+  if (!rows.childElementCount) rows.append(element("p", "Bu kararla eşleşen yorum yok."));
 }
 
 trForm.onsubmit = async event => {

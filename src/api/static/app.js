@@ -44,6 +44,7 @@ function validateComments(comments) {
 
 function resetResults() {
   state.results = [];
+  byId("en-decisions").hidden = true;
   byId("en-chart").hidden = true;
   byId("summary").hidden = true;
   byId("download").disabled = true;
@@ -150,6 +151,10 @@ async function analyse() {
       throw new Error("API beklenen biçimde sonuç döndürmedi. Yeniden deneyin.");
     }
     state.results = body.results;
+    byId("search").value = "";
+    byId("status-filter").value = "all";
+    byId("label-filter").value = "all";
+    setupReview("en", state.results, renderResults);
     drawCounts(byId("en-chart"), state.results, LABELS.map(label => [
       label, state.results.filter(item => item.flagged_labels.includes(label)).length
     ]));
@@ -175,6 +180,7 @@ function visibleResults() {
   const status = byId("status-filter").value;
   const label = byId("label-filter").value;
   return state.results.map((result, index) => ({ result, index })).filter(({ result }) =>
+    matchesDecision("en", result) &&
     (!query || result.text.toLocaleLowerCase("en").includes(query)) &&
     (status === "all" || (status === "flagged" ? result.is_toxic : !result.is_toxic)) &&
     (label === "all" || result.flagged_labels.includes(label)));
@@ -221,7 +227,7 @@ function renderResults() {
     details.append(scoreList);
     scores.append(details);
     const decision = element("td");
-    decision.append(reviewSelect(result, index));
+    decision.append(reviewSelect(result, index, "en"));
     row.append(comment, status, scores, decision);
     rows.append(row);
   }
@@ -297,14 +303,68 @@ byId("download").addEventListener("click", downloadCsv);
 void checkHealth();
 setInterval(() => { if (!state.busy) void checkHealth(); }, 30000);
 
-function reviewSelect(item, index) {
+const decisions = new Map([
+  ["Bekliyor", "Bekliyor"],
+  ["Onayla", "Onaylandı"],
+  ["İncelemeye al", "İncelemede"],
+  ["Reddet", "Reddedildi"]
+]);
+const reviews = {};
+
+function matchesDecision(language, item) {
+  const filter = reviews[language].filter;
+  return !filter || (item.decision || "Bekliyor") === filter;
+}
+
+function setupReview(language, items, render) {
+  const panel = byId(language + "-decisions");
+  const heading = element("strong");
+  heading.setAttribute("aria-live", "polite");
+  const filters = element("div", undefined, "review-filters");
+  const help = element("details");
+  help.append(element("summary", "Kararlar ne anlama geliyor?"),
+    element("p", "Bekliyor seçeneğiyle kararı sıfırlayın. Uygun yorumları onaylayın, bağlam gerektirenleri incelemeye alın, uygunsuz yorumları reddedin. Yalnızca onay ve ret tamamlanmış sayılır. Kararlar CSV’ye eklenir. X üzerinde işlem yapılmaz."));
+  panel.replaceChildren(heading, filters, help);
+  panel.hidden = false;
+  const review = {filter: "", render, update};
+  reviews[language] = review;
+  for (const [key, label] of [["", "Tümü"], ...decisions]) {
+    const button = element("button", label);
+    button.type = "button";
+    button.dataset.key = key;
+    button.append(element("b"));
+    button.onclick = () => {
+      review.filter = key;
+      update();
+      render();
+    };
+    filters.append(button);
+  }
+  function update() {
+    const done = items.filter(item => ["Onayla", "Reddet"].includes(item.decision)).length;
+    heading.textContent = "Moderatör kararları · " + done + " / " + items.length + " tamamlandı";
+    for (const button of filters.children) {
+      const key = button.dataset.key;
+      button.setAttribute("aria-pressed", String(review.filter === key));
+      button.lastChild.textContent = items.filter(item => !key || (item.decision || "Bekliyor") === key).length;
+    }
+  }
+  update();
+}
+
+function reviewSelect(item, index, language) {
   const select = element("select", undefined, "review-select");
   select.setAttribute("aria-label", (index + 1) + ". yorum için moderatör kararı");
-  for (const name of ["Bekliyor", "Onayla", "İncelemeye al", "Reddet"]) {
-    select.add(new Option(name, name));
-  }
+  for (const [key, label] of decisions) select.add(new Option(label, key));
   select.value = item.decision || "Bekliyor";
-  select.onchange = () => { item.decision = select.value; };
+  select.dataset.choice = select.value;
+  select.onchange = () => {
+    item.decision = select.value;
+    select.dataset.choice = select.value;
+    const review = reviews[language];
+    review.update();
+    if (review.filter) review.render();
+  };
   return select;
 }
 

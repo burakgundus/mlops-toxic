@@ -33,3 +33,19 @@
   #table-wrap tr {border-top:1px solid var(--line)}
   #table-wrap select {width:100%}
 }
+.lede {max-width:560px}
+.turkish-pilot {border-left:4px solid var(--teal);background:#f0f7f3}
+.review-bar {background:#123c38;color:#fff;padding:22px 24px;border-radius:16px;margin:18px 0}
+.review-bar strong {font-size:16px}
+.review-filters {display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}
+.review-filters button {border:1px solid #608680;background:transparent;color:#fff;padding:8px 13px;border-radius:9px;font-size:13px}
+.review-filters button:hover {background:#27544e}
+.review-filters button[aria-pressed=true] {background:#cef2df;color:#103934;border-color:#cef2df}
+.review-filters b {margin-left:10px;font-variant-numeric:tabular-nums}
+.review-bar summary {cursor:pointer;color:#d5ebe5;font-size:13px}
+.review-bar p,#tr-review .review-bar p {color:white;max-width:780px}
+.review-select {font-weight:600;cursor:pointer}
+.review-select[data-choice="Onayla"] {background:#e0f4e9;color:#145841;border-color:#9bcbb2}
+.review-select[data-choice="Reddet"] {background:#fff0ec;color:#943325;border-color:#e5b6a8}
+.review-select[data-choice="İncelemeye al"] {background:#fff5d9;color:#785112;border-color:#e1c47c}
+@media(max-width:560px){.review-bar{padding:16px}.review-filters button{padding:8px;font-size:12px}h1{font-size:34px}}

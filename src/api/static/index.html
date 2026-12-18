@@ -16,7 +16,7 @@
   </header>
   <main>
     <section class="intro">
-      <div><p class="eyebrow">YORUM İNCELEME PANELİ</p><h1>Yorumlara daha<br>yakından bakın.</h1><p class="lede">Metinleri analiz edin, işaretlenen yorumları inceleyin.<br>Son kararı bağlamı değerlendirerek siz verin.</p></div>
+      <div><p class="eyebrow">YORUM İNCELEME PANELİ</p><h1>Yorumları inceleyin,<br>kararı siz verin.</h1><p class="lede">İngilizce yorumları altı etikette, Türkçe yorumları genel saldırganlık açısından değerlendirin.</p></div>
       <aside class="model-note"><span class="note-icon">EN</span><div><strong>İngilizce yorumlar</strong><p>6 toksiklik etiketi · 0,5 karar eşiği</p><p>Dolaylı tehditler eşik altında kalabilir.</p></div></aside>
     </section>
     <details class="input-card turkish-pilot">
@@ -38,6 +38,7 @@
       <section id="tr-review" hidden>
         <div class="section-heading"><h2>Türkçe sonuçlar</h2><button id="tr-download" class="secondary">CSV indir ↓</button></div>
         <div id="tr-chart" class="distribution"></div>
+        <section class="review-bar" id="tr-decisions"></section>
         <div id="tr-rows"></div>
         <p>Kararlar bu analiz boyunca tarayıcıda kalır. Yeni girişten önce CSV indirin.</p>
       </section>
@@ -72,10 +73,11 @@
       <div class="section-heading"><div><p class="eyebrow">İNCELEME ALANI</p><h2 id="results-title">Analiz sonuçları</h2></div><button id="download" class="secondary" type="button" disabled>CSV indir ↓</button></div>
       <div id="summary" class="summary" hidden><div><span>Analiz edilen</span><strong id="total">0</strong></div><div><span>İşaretlenen</span><strong id="flagged" class="warning-number">0</strong></div><div><span>Eşik altında</span><strong id="unflagged">0</strong></div></div>
       <div id="en-chart" class="distribution" hidden></div>
+      <section class="review-bar" id="en-decisions" hidden></section>
       <div class="results-card">
         <div class="filters"><label><span class="sr-only">Yorumlarda ara</span><input id="search" type="search" placeholder="Yorumlarda ara…"></label><label><span class="sr-only">Durum filtresi</span><select id="status-filter"><option value="all">Tüm durumlar</option><option value="flagged">İşaretlenenler</option><option value="unflagged">Eşik altındakiler</option></select></label><label><span class="sr-only">Etiket filtresi</span><select id="label-filter"><option value="all">Tüm etiketler</option><option>toxic</option><option>severe_toxic</option><option>obscene</option><option>threat</option><option>insult</option><option>identity_hate</option></select></label></div>
         <div id="empty" class="empty"><div class="empty-icon" aria-hidden="true">≡</div><h3>İlk yorumunuzu analiz edin</h3><p>Sonuçlar, etiketler ve model skorları burada görünecek.</p></div>
-        <div id="table-wrap" class="table-wrap" hidden><table><thead><tr><th scope="col">Yorum</th><th scope="col">Durum / Etiketler</th><th scope="col">Model skorları</th><th scope="col">Moderatör kararı</th></tr></thead><tbody id="rows"></tbody></table></div>
+        <div id="table-wrap" class="table-wrap" hidden><table><thead><tr><th scope="col">Yorum</th><th scope="col">Model kararı / Etiketler</th><th scope="col">Model skorları</th><th scope="col">Moderatör kararı</th></tr></thead><tbody id="rows"></tbody></table></div>
         <p id="result-count" class="result-count" aria-live="polite"></p>
       </div>
       <p class="disclaimer">Kararlar bu analiz boyunca tarayıcıda kalır. Yeni girişten önce CSV indirin. Eşik altında kalan içerikler de bağlam açısından inceleme gerektirebilir. Örnek yorumlar gerçek X verisi değildir.</p>
