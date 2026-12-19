@@ -4,9 +4,11 @@
 
 `toxic` · `severe_toxic` · `obscene` · `threat` · `insult` · `identity_hate`
 
+[English presentation](docs/MLOps-Toxic-English.pdf) · [Demo rehberi](docs/On-Kontrol-Demo-Rehberi.md)
+
 ## Canlı demo
 
-[Yorum inceleme panelini aç](https://mlops-toxic-demoatsha256.onrender.com/). Hesap gerekmeden İngilizce bir yorum yazabilir veya [örnek JSON'u](examples/ornek-yorumlar.json) yükleyebilirsin. Sonuçları filtreleyip CSV indirebilirsin. [Model hazır mı?](https://mlops-toxic-demoatsha256.onrender.com/ready) · [API belgeleri](https://mlops-toxic-demoatsha256.onrender.com/docs)
+[Yorum inceleme panelini aç](https://mlops-toxic-demoatsha256.onrender.com/). Hesap gerekmeden İngilizce veya Türkçe yorum yazabilir veya [örnek JSON'u](examples/ornek-yorumlar.json) yükleyebilirsin. Sonuçları filtreleyip CSV indirebilirsin. [Model hazır mı?](https://mlops-toxic-demoatsha256.onrender.com/ready) · [API belgeleri](https://mlops-toxic-demoatsha256.onrender.com/docs)
 
 7 Aralık 2026’da `59c1036` sürümünün canlı `/ready` yanıtı doğrulandı. Sekiz referans tahmin kayıtlı sonuçlarla eşleşti. **HTML demosu** sekmesi örnek sayfanın HTML’inden dört yorum çekti, model ikisini işaretledi ve indirilen CSV dört sonucu içerdi. [Dağıtım kaydı](https://github.com/burakgundus/mlops-toxic/actions/runs/47836345062)
 
@@ -74,6 +76,7 @@ Invoke-RestMethod http://127.0.0.1:18000/predict/batch -Method Post `
 | `GET /health` | API sürecinin durumu ve `model_loaded` |
 | `GET /ready` | Model hazırsa 200, yüklenemediyse 503 |
 | `POST /predict` | Tek yorum |
+| `POST /predict/tr` ve `POST /predict/tr/batch` | Türkçe genel saldırganlık skoru, tek yorum veya 1–100 yorum |
 | `POST /predict/batch` | Girdi sırasını koruyarak 1–100 yorum |
 | `GET /docs` | [İnteraktif API belgeleri](http://127.0.0.1:18000/docs) |
 
@@ -118,6 +121,12 @@ docker compose -f docker/docker-compose.yml config --quiet
 
 GitHub Actions kalite işinden sonra API imajını derler. Konteyner kontrolü sentetik bir pyfunc ile `/ready`, `/predict` ve root olmayan kullanıcıyı sınar. Eğitim ve değerlendirme kanıtları ayrıca MLflow kayıtlarından ve değerlendirme raporundan gelir.
 
-## X demo kapsamı
+## Türkçe pilot ve moderatör kararları
 
-Toplayıcı, X API v2'nin yakın tarihli aramasından İngilizce ve doğrudan yanıtları seçip JSON yazar. HTML scraping bir web sayfasının HTML/DOM yapısından metni çıkarır. Yerel sunumda elle hazırlanmış JSON kullanılır. Önceki canlı deneme HTTP 402 ile durdu. Modelin X ve Türkçe yorumlardaki performansı ölçüm bekliyor. [X entegrasyonu ve koşullu HTML gösterimi](docs/x-integration.md).
+Türkçe bölümünde **Üçünü yükle** ile toplu analizi deneyin. İki dilde de moderatör kararları tarayıcıda mevcut analiz boyunca saklanır. Yeni analizden önce CSV indirin. [Türkçe pilot](docs/turkce-pilot.md) · [Tehdit deneyleri](docs/tehdit-ve-turkce-deneyleri.md)
+
+## Sosyal medya ve HTML demosu
+
+X yanıtlarını elle aktarabilirsiniz. **HTML demosu**, projenin kendi sayfasındaki dört yorumu çıkarır. Önceki resmî X API denemesi kredi gereksinimiyle HTTP 402 döndürdü. [Toplayıcı ve HTML akışı](docs/x-integration.md)
+
+Tsai ve arkadaşlarının arşivinden seçilen 90 yanıttan 12’si önceki sürümde işaretlendi. İnsanların algıladığı saldırganlık ile Jigsaw etiketleri farklı ölçütlerdir. [Ölçüm kaydı](docs/evidence/archived-replies.json) · [Araştırma](https://aclanthology.org/2024.emnlp-main.259/)

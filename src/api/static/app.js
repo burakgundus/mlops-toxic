@@ -75,6 +75,8 @@ async function checkHealth(attempt = 0) {
     const body = await response.json();
     if (sequence !== healthSequence) return;
     if (!response.ok || !body.model_loaded) throw new Error("unavailable");
+    const revision = response.headers.get("X-Source-Revision");
+    byId("revision").textContent = revision ? "Uygulama sürümü · " + revision.slice(0, 7) : "Sürüm bilgisi sağlanmadı.";
     health.textContent = "Model hazır";
     health.className = "health ready";
   } catch {
@@ -85,6 +87,7 @@ async function checkHealth(attempt = 0) {
       healthTimer = setTimeout(() => checkHealth(attempt + 1), 5000);
       return;
     }
+    byId("revision").textContent = "Sürüm doğrulanamadı.";
     health.textContent = "Model hazır değil";
     health.className = "health unavailable";
   }
@@ -92,7 +95,7 @@ async function checkHealth(attempt = 0) {
 
 function setBusy(busy) {
   state.busy = busy;
-  for (const id of ["analyse", "comments", "per-line", "file", "samples", "text-tab", "file-tab", "html-tab"]) {
+  for (const id of ["analyse", "comments", "per-line", "file", "samples", "preview-html", "text-tab", "file-tab", "html-tab"]) {
     byId(id).disabled = busy;
   }
   byId("analyse").textContent = busy ? "Analiz ediliyor…" : "Yorumları analiz et →";
@@ -119,8 +122,25 @@ async function demoPageComments() {
   if (!response.ok) throw new Error("Demo yorum sayfası yüklenemedi.");
   const page = new DOMParser().parseFromString(await response.text(), "text/html");
   const replies = page.querySelectorAll("#demo-replies > article[data-comment-id] > p");
-  return Array.from(replies, (reply) => ({ text: reply.textContent.trim() }));
+  const comments = validateComments(Array.from(replies, reply => ({text: reply.textContent.trim()})));
+  byId("html-preview").replaceChildren(...comments.map(item => element("li", item.text)));
+  byId("html-status").textContent = comments.length + " yanıt HTML’den çıkarıldı. Skorları görmek için analizi başlatın.";
+  return comments;
 }
+
+byId("preview-html").onclick = async () => {
+  setBusy(true);
+  resetResults();
+  byId("html-preview").replaceChildren();
+  byId("html-status").textContent = "Örnek sayfa okunuyor…";
+  try {
+    await demoPageComments();
+  } catch {
+    byId("html-status").textContent = "Yorumlar alınamadı. Tekrar deneyin.";
+  } finally {
+    setBusy(false);
+  }
+};
 
 async function analyse() {
   if (state.busy || state.fileLoading) return;
@@ -150,6 +170,7 @@ async function analyse() {
     } catch {
       throw new Error("API beklenen biçimde sonuç döndürmedi. Yeniden deneyin.");
     }
+    if (state.mode === "html") byId("html-status").textContent = comments.length + " yanıt analiz edildi. Sonuçlar aşağıda.";
     state.results = body.results;
     byId("search").value = "";
     byId("status-filter").value = "all";

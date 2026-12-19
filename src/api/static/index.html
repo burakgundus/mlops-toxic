@@ -19,6 +19,15 @@
       <div><p class="eyebrow">YORUM İNCELEME PANELİ</p><h1>Yorumları inceleyin,<br>kararı siz verin.</h1><p class="lede">İngilizce yorumları altı etikette, Türkçe yorumları genel saldırganlık açısından değerlendirin.</p></div>
       <aside class="model-note"><span class="note-icon">EN</span><div><strong>İngilizce yorumlar</strong><p>6 toksiklik etiketi · 0,5 karar eşiği</p><p>Dolaylı tehditler eşik altında kalabilir.</p></div></aside>
     </section>
+    <details class="input-card model-report">
+      <summary>Model performansı ve sürüm bilgileri</summary>
+      <p id="revision">Uygulama sürümü kontrol ediliyor…</p>
+      <div class="benchmarks">
+        <div><strong>İngilizce · Jigsaw</strong><p>63.978 test yorumu · Tehdit eşiği 0,5</p><p>211 tehdidin 62’si yakalandı. İsabet %57,4 · Yakalama %29,4 · F1 0,389</p></div>
+        <div><strong>Türkçe · OffensEval-TR</strong><p>3.528 test yorumu · Saldırganlık eşiği 0,5337</p><p>716 saldırgan yorumun 436’sı yakalandı. İsabet %63,1 · Yakalama %60,9 · F1 0,620</p></div>
+      </div>
+      <p>Bu ayrı testlerin etiketleri farklıdır. Değerler kayıtlı deneylerden gelir. <a href="https://github.com/burakgundus/mlops-toxic/tree/main/docs/evidence" target="_blank" rel="noopener">Deney kayıtlarını aç ↗</a></p>
+    </details>
     <details class="input-card turkish-pilot">
       <summary>Türkçe · Saldırgan ifade taraması (deneysel)</summary>
       <form id="tr-form">
@@ -62,7 +71,10 @@
         </div>
         <div id="html-panel" role="tabpanel" aria-labelledby="html-tab" hidden>
           <p><a href="/ui-assets/demo-replies.html" target="_blank" rel="noopener">Demo yorum sayfasını aç ↗</a></p>
-          <p>Analiz düğmesi, bu örnek sayfanın HTML’inden yorumları çıkarır ve skorlar.</p>
+          <p>Kaynak, bu projeye ait örnek tartışma sayfasıdır. Tarayıcı sayfanın HTML içeriğini okur ve doğrudan yanıtları ayıklar. X bağlantısı veya kredi gerekmez.</p>
+          <button type="button" id="preview-html" class="secondary">Yorumları önizle</button>
+          <p id="html-status" role="status"></p>
+          <ol id="html-preview"></ol>
         </div>
         <div id="error" class="error" role="alert" hidden></div>
         <div class="input-actions"><p>En fazla 100 yorum.<br>Yorum başına 20.000 karakter.</p><button id="analyse" type="button" class="primary">Yorumları analiz et <span aria-hidden="true">→</span></button></div>

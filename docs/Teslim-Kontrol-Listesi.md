@@ -2,7 +2,7 @@
 
 **Teslim tarihi 25 Aralık 2026.** Yazılı rubrik paylaşılmadığı için kapsam, ön sunumdaki beş aşama ve hocanın canlı demo talebi üzerinden izlendi.
 
-[Sunum PDF’i](MLOps-Toxic-Teslim-746c6a1.pdf) · [Beş dakikalık demo rehberi](On-Kontrol-Demo-Rehberi.md) · [Canlı panel](https://mlops-toxic-demoatsha256.onrender.com/)
+[Sunum PDF’i](MLOps-Toxic-English.pdf) · [Beş dakikalık demo rehberi](On-Kontrol-Demo-Rehberi.md) · [Canlı panel](https://mlops-toxic-demoatsha256.onrender.com/)
 
 | Ön sunumdaki aşama | Doğrulanan sonuç | Kanıt |
 |---|---|---|

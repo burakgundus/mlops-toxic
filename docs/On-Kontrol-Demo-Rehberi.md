@@ -2,7 +2,7 @@
 
 **MLOps & AI Systems · 25 Aralık 2026 · Yaklaşık 5 dakika**
 
-[13 sayfalık sunum PDF’i](MLOps-Toxic-Teslim-746c6a1.pdf) · [Teslim kontrol listesi](Teslim-Kontrol-Listesi.md)
+[14 slaytlık İngilizce sunum](MLOps-Toxic-English.pdf) · [Teslim kontrol listesi](Teslim-Kontrol-Listesi.md)
 
 ## Sunumdan önce
 
@@ -63,6 +63,12 @@ Evidently gösteriminde önce kontrol HTML raporunu, sonra kısa yorum raporunu 
 MLflow'daki aday çalışmasında `keep_baseline` kararını göster. Ayrı testte adayın `threat` recall’ı %29,4’ten %42,7’ye çıktı. Precision %57,4’ten %46,4’e düştüğü için mevcut sürüm yayında kaldı. [Aday kıyaslaması](aday-model.md)
 
 **Örnek yorum** “I will find you and hurt you.” için model skoru `toxic=0.8332`, `threat=0.3137`. Yorum `toxic` ile işaretlendi. `threat` skoru 0,5 altında kaldı. Bu örnek bağlamı okuyabilen bir moderatöre neden ihtiyaç olduğunu gösteriyor.
+
+## Arşiv deneyi ve kapanış
+
+13. slaytta her grupta 30 yanıt olduğunu belirt. Önceki uygulama sürümünde düşük, orta ve yüksek gruplarda 1, 4 ve 7 yanıt işaretlendi. Toplam 12/90, dengeli örneklemdeki işaretleme oranıdır. İnsanların algıladığı saldırganlık puanı ile model etiketlerinin tanımı farklıdır. [Arşiv ölçümü](evidence/archived-replies.json)
+
+14. slaytta HTML kaynağının kendi demo sayfamız olduğunu belirt.
 
 ## Kredi gerektirmeyen X ve HTML gösterimi
 

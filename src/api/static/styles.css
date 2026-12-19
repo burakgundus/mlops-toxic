@@ -49,3 +49,10 @@
 .review-select[data-choice="Reddet"] {background:#fff0ec;color:#943325;border-color:#e5b6a8}
 .review-select[data-choice="İncelemeye al"] {background:#fff5d9;color:#785112;border-color:#e1c47c}
 @media(max-width:560px){.review-bar{padding:16px}.review-filters button{padding:8px;font-size:12px}h1{font-size:34px}}
+.model-report {margin-bottom:14px}
+.model-report summary {cursor:pointer;font-weight:650;color:var(--teal)}
+.benchmarks {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:22px}
+.benchmarks > div {padding:16px;background:var(--paper);border-radius:10px}
+.benchmarks p {margin:6px 0}
+#html-preview li {padding:5px 0}
+#html-status {color:var(--teal);font-weight:600}

@@ -1,7 +1,6 @@
 # X replies and batch inference
 
-This increment uses the official X API rather than HTML scraping. It keeps the
-existing English model. No new dependencies or lockfile changes are needed.
+The optional collector uses the official X API. The separate HTML demo extracts comments from a page hosted by this project. The [archived reply analysis](evidence/archived-replies.json) uses research data from Tsai et al. (2024).
 
 The previous live request returned HTTP 402 (`X API credits are required`).
 For the presentation, import [the eight hand-written comments](../examples/ornek-yorumlar.json)

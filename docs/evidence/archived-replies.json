@@ -1,0 +1,45 @@
+{
+  "source": "Tsai et al. (EMNLP 2024), Unintended Offense Dataset, scored replies",
+  "source_url": "https://aclanthology.org/2024.emnlp-main.259/",
+  "source_commit": "5759b1b0b38bbddc99a900c105bb17eb6c5e32e8",
+  "source_csv_sha256": "b413a5041858a72f9ada606a96fe68fe651a2b74913b8ab2318bc0beee9993a4",
+  "deployed_revision": "59c103653a45edb2c0ecd7d539bef094ca255768",
+  "seed": 42,
+  "preprocessing": "Trim; replace usernames and URLs; deduplicate normalized text.",
+  "human_score": "Perceived offensiveness, distinct from model toxicity labels.",
+  "groups": {
+    "low": {
+      "human_score_range": "0–25",
+      "tested": 30,
+      "flagged": 1,
+      "median_toxic_score": 0.0751,
+      "flagged_by_label": {
+        "toxic": 1
+      }
+    },
+    "middle": {
+      "human_score_range": ">25 and <75",
+      "tested": 30,
+      "flagged": 4,
+      "median_toxic_score": 0.0657,
+      "flagged_by_label": {
+        "toxic": 4,
+        "obscene": 3,
+        "insult": 3
+      }
+    },
+    "high": {
+      "human_score_range": "75–100",
+      "tested": 30,
+      "flagged": 7,
+      "median_toxic_score": 0.0791,
+      "flagged_by_label": {
+        "toxic": 6,
+        "obscene": 4,
+        "insult": 2
+      }
+    }
+  },
+  "total_tested": 90,
+  "total_flagged": 12
+}
